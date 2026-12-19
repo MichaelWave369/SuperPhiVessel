@@ -38,6 +38,15 @@ def build():
     reader = (HERE / "stream.js").read_text(encoding="utf-8")
     if html.count("</body>") < 1 or panel.count("/* STREAM */") != 1:
         raise ValueError("Missing field view insertion point")
+    cfd = HERE / "vendor/cfd"
+    sources = ["/*" + (cfd / "LICENSE").read_text(encoding="utf-8") + "*/"]
+    for module in ("signals.mjs", "field.mjs"):
+        source = (cfd / module).read_text(encoding="utf-8")
+        sources.append(re.sub(r"^export ", "", source, flags=re.MULTILINE))
+    sources.append((HERE / "field.js").read_text(encoding="utf-8"))
+    if panel.count("/* CFD */") != 1:
+        raise ValueError("Missing CFD insertion point")
+    panel = panel.replace("/* CFD */", "\n".join(sources))
     before, end, after = html.rpartition("</body>")
     html = before + panel.replace("/* STREAM */", reader) + end + after
     out = ROOT / "dist" / "classic" / "Vessie.html"
