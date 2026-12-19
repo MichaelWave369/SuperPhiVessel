@@ -1,0 +1,2 @@
+vendor/*.js -text
+vendor/LICENSE text eol=lf

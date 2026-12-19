@@ -1,10 +1,20 @@
 # Runtime Status
 
-Canonical runtime: **v2.0-alpha.11.0.54.10 — Service Models Handler Restoration**
+Canonical runtime: **v2.0-alpha.11.0.54.12 — BudgetGenius Canonical Outcome Handoff**
 
-The current source of shipped behavior is the standalone HTML artifact under `runtime/`.
+The [manifest](../runtime/MANIFEST.json) identifies the repository release. [Offline build and tests](../tools/classic/README.md) preserve its bytes.
 
-## Integrity
+- Path: `runtime/Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html`
+- Size: 13,345,436 bytes
+- SHA-256: `a9e67b12d1c3622315b6937f1c2405acbd5b2a6bc6d32cf578c67d5178fa7212`
+
+## Historical production baseline · .54.10 Service Models Handler Restoration
+
+The following deployment notes describe the earlier verified build.
+
+
+
+### Historical integrity
 
 - Path: `runtime/Super_PhiVessel_v2.0-alpha.11.0.54.10_Service_Models_Handler_Restoration.html`
 - Size: `13,332,646` bytes
@@ -14,7 +24,7 @@ The current source of shipped behavior is the standalone HTML artifact under `ru
 - Public data epoch: `PV-PUBLIC-BLANK-2026-09-29-V1`
 - Service / Models repair: `PV-SERVICE-MODELS-REPAIR-0.2`
 
-## Current high-level surfaces
+## Baseline surfaces
 
 | Surface | Runtime truth | Boundary |
 |---|---|---|

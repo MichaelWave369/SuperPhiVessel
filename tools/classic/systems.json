@@ -1,0 +1,713 @@
+[
+  {
+    "id": "quickchat",
+    "category": "WORK",
+    "name": "Quick Chat",
+    "status": "LIVE",
+    "purpose": "Fast conversational front door with bounded context and ordinary provider execution.",
+    "where": "Master chamber · QUICK CHAT",
+    "authority": "Normal Executor Authorization still applies."
+  },
+  {
+    "id": "dreamer",
+    "category": "WORK",
+    "name": "Dreamer / Built on Bad Math",
+    "status": "LIVE",
+    "purpose": "Symbolic and speculative ideation lane that can feed governed handoffs without self-promoting claims.",
+    "where": "Master chamber · DREAM",
+    "authority": "Symbolic output carries no evidence or action authority by itself."
+  },
+  {
+    "id": "translator",
+    "category": "WORK",
+    "name": "Translator",
+    "status": "LIVE",
+    "purpose": "Converts selected Dreamer material into explicit dispositions, mappings, and reality-bridge candidates.",
+    "where": "Master chamber · TRANSLATE",
+    "authority": "Cannot silently promote Dreamer claims or bypass the Reality Gate."
+  },
+  {
+    "id": "builder",
+    "category": "WORK",
+    "name": "Builder v2",
+    "status": "LIVE",
+    "purpose": "Produces governed candidate build packages with requirement coverage, tests, verification receipts, and patch evidence.",
+    "where": "Master chamber · BUILD",
+    "authority": "PASS execution evidence is required for software registration; no install/deploy authority."
+  },
+  {
+    "id": "ledger",
+    "category": "WORK",
+    "name": "Reality Ledger",
+    "status": "LIVE",
+    "purpose": "Audits provenance, claim boundaries, verification, conflicts, execution facts, and final governed receipts.",
+    "where": "Master chamber · LEDGER / Math-Ledger panel",
+    "authority": "Ledger verdict discipline does not create execution authority."
+  },
+  {
+    "id": "conversations",
+    "category": "WORK",
+    "name": "Conversation Workspace",
+    "status": "LIVE",
+    "purpose": "Named, resumable, Vessel-owned conversations with archive, restore, delete, and hygiene controls.",
+    "where": "Command rail · CONV",
+    "authority": "Organization only; memory and Ledger custody remain separate."
+  },
+  {
+    "id": "vessels",
+    "category": "WORK",
+    "name": "Multi-Vessel Tabs",
+    "status": "LIVE",
+    "purpose": "Runs multiple isolated governed Vessel workspaces under one global runtime.",
+    "where": "Top Vessel tab bar",
+    "authority": "Cross-Vessel handoff is explicit and transfers context/provenance, not authority."
+  },
+  {
+    "id": "workobject",
+    "category": "WORK",
+    "name": "Active WorkObject",
+    "status": "LIVE",
+    "purpose": "One small project capsule containing goal, constraints, evidence refs, candidates, questions, grants-as-records, and one next action.",
+    "where": "WORK strip / Project workspace",
+    "authority": "Context/state only; not a workflow engine or grant source."
+  },
+  {
+    "id": "memory",
+    "category": "WORK",
+    "name": "PV-MEM Vessel Memory",
+    "status": "LIVE",
+    "purpose": "Durable Vessel-scoped memory with horizon expiry, chamber admission, why-recalled receipts, pins, proposals, and explicit writes.",
+    "where": "Command rail · MEMORY",
+    "authority": "CONTEXT_ONLY; recall never refreshes expiry or promotes truth."
+  },
+  {
+    "id": "bundle",
+    "category": "WORK",
+    "name": "Portable Vessel Bundle",
+    "status": "LIVE",
+    "purpose": "Exports/imports identity context, WorkObject, memory, conversations, and historical receipts with integrity sealing.",
+    "where": "Export controls",
+    "authority": "Imports create a new identity and never import secrets, leases, grants, or live authority."
+  },
+  {
+    "id": "professor",
+    "category": "INTELLIGENCE",
+    "name": "Professor Φ",
+    "status": "LIVE",
+    "purpose": "Necessity-routed polymath specialist with Teacher, Math Temple, Inventor Garage, Claim Court, Artist Studio, Game Forge, Comedy Lab, and Paladin modes.",
+    "where": "Retro Lab · PROF",
+    "authority": "AUTHORITY=NONE specialist sidecar; skips Quick Chat/Ledger auto-route and cannot replace downstream gates."
+  },
+  {
+    "id": "roast",
+    "category": "INTELLIGENCE",
+    "name": "Professor Φ Roast Governor",
+    "status": "LIVE",
+    "purpose": "Selectable humor intensity: No roast, Gentle, Standard, Spicy, or Bullshit Siren.",
+    "where": "PROF · ROAST LEVEL",
+    "authority": "Humor changes presentation only. Paladin mode is the no-roast sensitive-work posture."
+  },
+  {
+    "id": "atlas",
+    "category": "INTELLIGENCE",
+    "name": "Genius Atlas / GA108",
+    "status": "LIVE",
+    "purpose": "Governed multi-perspective thinker roster with TRIO, PARALLAX, COUNCIL, AUDIT, diversity controls, and Dissenter routing.",
+    "where": "Command rail · ATLAS",
+    "authority": "Unsourced catalog candidates remain non-executable; thinker scores carry no epistemic authority."
+  },
+  {
+    "id": "operators",
+    "category": "INTELLIGENCE",
+    "name": "Cognitive Operators",
+    "status": "LIVE",
+    "purpose": "Deterministic Boundary, Decomposition, Perspective, Coherence, Compression, and Resource-State task planning.",
+    "where": "Crane Fly routing core",
+    "authority": "Operators shape routing only; they do not establish truth or permission."
+  },
+  {
+    "id": "brainregistry",
+    "category": "INTELLIGENCE",
+    "name": "Brain Registry",
+    "status": "LIVE",
+    "purpose": "Maps approved local models to utility, lens, synthesis, translator, builder, ledger, and related execution roles using capabilities and measured history.",
+    "where": "COMPUTE · Ollama Local Executor Fabric",
+    "authority": "AUTO is restricted to the operator-approved model pool."
+  },
+  {
+    "id": "autofabric",
+    "category": "INTELLIGENCE",
+    "name": "Runtime Capability AutoFabric",
+    "status": "LIVE",
+    "purpose": "Scans installed Ollama models, thinking compatibility, role fit, and approved local pools under explicit human grant.",
+    "where": "COMPUTE · AUTO-CONFIGURE LOCAL FABRIC",
+    "authority": "Discovery/approval assignment never silently activates the local executor."
+  },
+  {
+    "id": "gpucrane",
+    "category": "INTELLIGENCE",
+    "name": "GPU-Aware Crane Fly",
+    "status": "LIVE",
+    "purpose": "Uses measured Ollama residency, GPU fit, reuse, batching, and GPU_FIRST/BALANCED/MAX_QUALITY resource policies.",
+    "where": "COMPUTE · local routing",
+    "authority": "Resource optimization changes compute placement, not evidence or authority."
+  },
+  {
+    "id": "scout",
+    "category": "INTELLIGENCE",
+    "name": "Model Scout + Challenger Arena",
+    "status": "LIVE",
+    "purpose": "Tracks seeded and human-admitted observed model candidates, accepts typed WEB_READ candidate proposals, compares installed challengers, and can run human-triggered frozen contract benches.",
+    "where": "COMPUTE · Model Scout",
+    "authority": "Proposal/ADMIT are watchlist metadata only. TEST_WORTHY is not BETTER. Bench grants are exact-scope local test execution only; no install, general approval, activation, route, promotion, Fitness mutation, or role replacement."
+  },
+  {
+    "id": "challenger-bench",
+    "category": "LABS",
+    "name": "Frozen Challenger Bench",
+    "status": "LIVE",
+    "purpose": "Runs the incumbent and challenger on the same frozen role fixture and records contract adherence plus runtime measurements.",
+    "where": "COMPUTE · Model Scout · BENCH",
+    "authority": "Human-triggered bench execution only · promotion/route/role/Fitness mutation NONE."
+  },
+  {
+    "id": "cwf",
+    "category": "INTELLIGENCE",
+    "name": "Cognitive Workstation Fabric",
+    "status": "LIVE",
+    "purpose": "Adds a reasoning-environment dimension using IBM 5100, SL1200, PAT Mk.1, Breadbox 64, Gallery 128, or Field Luggable profiles.",
+    "where": "Command rail · CWF",
+    "authority": "Environment selection cannot add models, change providers, promote evidence, or override Human Authority."
+  },
+  {
+    "id": "budgetcompute",
+    "category": "INTELLIGENCE",
+    "name": "BudgetCompute / Credit Governor",
+    "status": "LIVE",
+    "purpose": "Classifies task difficulty, local adequacy, paid-route policy, attempt reservations, and hard run ceilings.",
+    "where": "COMPUTE · broker/credit",
+    "authority": "Paid escalation remains policy-bound and separately authorized."
+  },
+  {
+    "id": "legacy-lenses",
+    "category": "INTELLIGENCE",
+    "name": "TIEKAT / Legacy Lenses",
+    "status": "LEGACY",
+    "purpose": "Historical interpretation lenses preserved for framing and ideation experiments.",
+    "where": "COMPUTE · Legacy Lens",
+    "authority": "Labels interpretation only; never scientific fact, execution authority, or evidence promotion."
+  },
+  {
+    "id": "soma-screen",
+    "category": "SENSES",
+    "name": "SOMA Eyes · Screen",
+    "status": "CONDITIONAL",
+    "purpose": "Operator-started display capture, fresh ephemeral JPEG observations, region acuity recovery, and governed visual interpretation.",
+    "where": "SOMA panel",
+    "authority": "Raw pixels are ephemeral; observation/interpretation receipts carry AUTHORITY=NONE."
+  },
+  {
+    "id": "soma-camera",
+    "category": "SENSES",
+    "name": "SOMA Eyes · Camera",
+    "status": "CONDITIONAL",
+    "purpose": "Explicit one-shot camera sensing with ephemeral image custody and optional governed interpretation.",
+    "where": "SOMA panel",
+    "authority": "Requires browser permission and operator start; stops on panel unmount."
+  },
+  {
+    "id": "soma-ears",
+    "category": "SENSES",
+    "name": "SOMA Ears",
+    "status": "CONDITIONAL",
+    "purpose": "One-shot speech recognition and raw-free microphone signal sampling.",
+    "where": "SOMA panel",
+    "authority": "Requires browser/device support and explicit operator action; raw audio is not retained."
+  },
+  {
+    "id": "soma-voice",
+    "category": "SENSES",
+    "name": "SOMA Voice",
+    "status": "CONDITIONAL",
+    "purpose": "Browser speech synthesis with bounded output receipts.",
+    "where": "SOMA panel / Audio controls",
+    "authority": "OUTPUT_ONLY; no epistemic or operational authority."
+  },
+  {
+    "id": "soma-recall",
+    "category": "SENSES",
+    "name": "SOMA Recall",
+    "status": "LIVE",
+    "purpose": "Read-only search across bounded local memory/session/Ledger summaries plus staged memory-write proposals.",
+    "where": "SOMA panel",
+    "authority": "Recall cannot commit memory; durable writes remain explicit human actions."
+  },
+  {
+    "id": "soma-focus",
+    "category": "SENSES",
+    "name": "SOMA Focus",
+    "status": "LIVE",
+    "purpose": "Session-only operator focus target with lexical drift/context-pressure instrumentation.",
+    "where": "SOMA panel",
+    "authority": "Does not infer human attention, intent, emotion, or cognition."
+  },
+  {
+    "id": "soma-presence",
+    "category": "SENSES",
+    "name": "SOMA Presence",
+    "status": "LIVE",
+    "purpose": "Display-only aggregate of organ state, grants, failures, dissent, AEL, and Focus state.",
+    "where": "SOMA panel",
+    "authority": "Presence cannot route, decide, approve, or execute."
+  },
+  {
+    "id": "soma-hands",
+    "category": "SENSES",
+    "name": "SOMA Hands",
+    "status": "LOCKED",
+    "purpose": "Reserved keyboard/mouse/shell/tool action organ.",
+    "where": "SOMA kernel",
+    "authority": "LOCKED. No autonomous action path is enabled."
+  },
+  {
+    "id": "attachment-vision",
+    "category": "SENSES",
+    "name": "Attachment Vision + Pixel Grounding",
+    "status": "CONDITIONAL",
+    "purpose": "Direct-pixel or verified delegated vision for screenshots/images plus bounded PDF/office visual recovery.",
+    "where": "Normal attachment-chat path",
+    "authority": "Pixel-first claim fence; derived perception cannot self-promote claims."
+  },
+  {
+    "id": "perception",
+    "category": "SENSES",
+    "name": "Φ Perception Engine",
+    "status": "LIVE",
+    "purpose": "Deterministic Boundary, Scale, Perspective, Recursion, Contrast, Salience, Uncertainty, Contradiction, Perturbation, and Failure Topology operators.",
+    "where": "Command rail · PERCEPT",
+    "authority": "DERIVED_STRUCTURE_ONLY; claims promoted 0 and reality mutations 0."
+  },
+  {
+    "id": "vision-ab",
+    "category": "SENSES",
+    "name": "Vision A/B Bench",
+    "status": "EXPERIMENTAL",
+    "purpose": "Governed control comparisons across compatible local vision interpreters using identical pixel transport.",
+    "where": "SOMA / vision diagnostics",
+    "authority": "Diagnostic comparison only; visual interpretations remain AUTHORITY=NONE."
+  },
+  {
+    "id": "human-authority",
+    "category": "GOVERNANCE",
+    "name": "Human Authority",
+    "status": "LIVE",
+    "purpose": "Operator remains the root authority for governed state changes, approvals, grants, and sensitive actions.",
+    "where": "Global runtime law",
+    "authority": "No model, lens, message, receipt, or remote system may mint Human Authority."
+  },
+  {
+    "id": "run-capsule",
+    "category": "GOVERNANCE",
+    "name": "Frozen Run Capsule",
+    "status": "LIVE",
+    "purpose": "Freezes per-request execution conditions so routing/authorization cannot silently drift mid-run.",
+    "where": "Execution boundary",
+    "authority": "Executor Authorization remains final before concrete model execution."
+  },
+  {
+    "id": "executor-auth",
+    "category": "GOVERNANCE",
+    "name": "Executor Authorization Gate",
+    "status": "LIVE",
+    "purpose": "Final resolver for whether the chosen provider/model may execute the frozen request.",
+    "where": "Execution boundary",
+    "authority": "Capability or availability never equals authorization."
+  },
+  {
+    "id": "reality-gate",
+    "category": "GOVERNANCE",
+    "name": "Reality Gate",
+    "status": "LIVE",
+    "purpose": "Deterministic domain-aware claim/contract verification before governed promotion.",
+    "where": "Across chamber handoffs / Ledger",
+    "authority": "Blocks vacuous PASS and preserves explicit failure categories."
+  },
+  {
+    "id": "promotion",
+    "category": "GOVERNANCE",
+    "name": "Promotion + Admission Fabric",
+    "status": "LIVE",
+    "purpose": "Immutable PromotionPacket lineage, claim-class custody, chamber admission table, and evidence/runtime references.",
+    "where": "Quick Chat → Dreamer → Translator → Builder → Ledger seams",
+    "authority": "Identity/provenance/evidence may travel; authority does not travel with packets."
+  },
+  {
+    "id": "page-evidence",
+    "category": "GOVERNANCE",
+    "name": "Page Evidence Fence",
+    "status": "LIVE",
+    "purpose": "Quarantines governed browser observations into PageEvidencePacket + inferred summaries.",
+    "where": "Browser Operator completion path",
+    "authority": "Web content has no prompt, instruction, citation, mutation, or execution authority by arrival alone."
+  },
+  {
+    "id": "gov",
+    "category": "GOVERNANCE",
+    "name": "PCCE / GOV",
+    "status": "LIVE",
+    "purpose": "Receipt chains, evidence graph, APPROVE/REFUSE/DEFER, scoped delegation, revocation, independent review, preserved dissent, custody, replay, and remote corridor ingress.",
+    "where": "Settings · Governance",
+    "authority": "No default human decision; DEFER changes nothing; remote authority is never imported."
+  },
+  {
+    "id": "fitness",
+    "category": "GOVERNANCE",
+    "name": "Chamber Fitness Registry",
+    "status": "LIVE",
+    "purpose": "Uses actual contract outcomes to exclude repeatedly incompatible models from specific governed chambers.",
+    "where": "Brain/contract diagnostics",
+    "authority": "EXCLUDE_ONLY; cannot select, approve, activate, pay for, or promote a model."
+  },
+  {
+    "id": "protocol-organs",
+    "category": "GOVERNANCE",
+    "name": "Φ Protocol Organs",
+    "status": "LIVE",
+    "purpose": "Temporary task contracts with declared capabilities, budgets, authority scope, degradation policy, and disband semantics.",
+    "where": "Runtime governance layer",
+    "authority": "Temporary grants revoke on disband; Executor Authorization and Reality Gate remain external/final."
+  },
+  {
+    "id": "failure-topology",
+    "category": "GOVERNANCE",
+    "name": "Failure Topology Memory",
+    "status": "LIVE",
+    "purpose": "Records failed Reality Gate categories as non-authoritative DO_NOT_REPEAT_UNCHANGED navigational memory.",
+    "where": "Runtime / Inspector / Ledger",
+    "authority": "Never self-modifies routing or grants authority."
+  },
+  {
+    "id": "state-space",
+    "category": "GOVERNANCE",
+    "name": "ΩΦ Operating State Space",
+    "status": "LIVE",
+    "purpose": "Read-only model of stage + authority + provenance + evidence + resources + operator state + artifact state.",
+    "where": "Inspector / read-only API",
+    "authority": "Describes permitted transitions; does not create them."
+  },
+  {
+    "id": "ledger-discipline",
+    "category": "GOVERNANCE",
+    "name": "Ledger Verdict Discipline",
+    "status": "LIVE",
+    "purpose": "Prevents softened prose from hiding deterministic prerequisite failures.",
+    "where": "Reality Ledger",
+    "authority": "Missing prerequisites remain FAIL regardless of narrative tone."
+  },
+  {
+    "id": "cap",
+    "category": "GOVERNANCE",
+    "name": "CAP Event Namespace",
+    "status": "UNWIRED",
+    "purpose": "Reserved coherence/drift event namespace present in AEL registry.",
+    "where": "AEL registry only",
+    "authority": "No live CAP runtime is fabricated from event names."
+  },
+  {
+    "id": "mrp",
+    "category": "GOVERNANCE",
+    "name": "Memory Routing Protocol Namespace",
+    "status": "UNWIRED",
+    "purpose": "Reserved future memory-routing event namespace.",
+    "where": "AEL/Event Fabric registry only",
+    "authority": "Registered namespace only; no fake runtime emissions."
+  },
+  {
+    "id": "quantum",
+    "category": "LABS",
+    "name": "Φ Quantum Lab",
+    "status": "EXPERIMENTAL",
+    "purpose": "Bounded hosted-reference or local CUDA-Q instruments for QEC estimates, circuits, Hamiltonians, dynamics, noise, chemistry, and theory regression.",
+    "where": "Bottom rail · LAB / Quantum",
+    "authority": "COMPUTATIONAL_EVIDENCE_ONLY; simulation is never represented as physical-QPU execution."
+  },
+  {
+    "id": "emergence",
+    "category": "LABS",
+    "name": "Φ Intelligence Emergence Lab",
+    "status": "EXPERIMENTAL",
+    "purpose": "Compares isolated components, coupled synthesis, optional human contribution, and blinded model-judge scoring.",
+    "where": "Command rail · ΦE EMERGENCE",
+    "authority": "Task/rubric-specific provisional scores only; no sentience/consciousness/universal-intelligence promotion."
+  },
+  {
+    "id": "replay",
+    "category": "LABS",
+    "name": "Replay Bench",
+    "status": "EXPERIMENTAL",
+    "purpose": "Replays captured artifacts through the current deterministic Reality Gate without regenerating model output.",
+    "where": "Ledger / diagnostics control drawer",
+    "authority": "No provider calls. Drift means gate semantics changed, not historical model behavior."
+  },
+  {
+    "id": "web-research",
+    "category": "BRIDGES",
+    "name": "Direct Web Research",
+    "status": "CONDITIONAL",
+    "purpose": "Automatic read-only public web search/read lane for current information; emits deduplicated, timestamped PageEvidencePackets into Packet Bus and WorkObject custody.",
+    "where": "Quick Chat automatic route / window.PhiWebResearch",
+    "authority": "NETWORK_READ only · NETWORK_MUTATION=NONE · CLAIMS_PROMOTED=0. PAGE_READABLE never implies service or interaction authority."
+  },
+  {
+    "id": "web-interaction-claim-guard",
+    "category": "GOVERNANCE",
+    "name": "Proof-Bound Interaction Gate",
+    "status": "LIVE",
+    "purpose": "Stops unproven interaction requests before ordinary model generation and enforces a monotonic access-state ceiling on web-backed claims.",
+    "where": "callDirect pre-generation boundary / window.PhiWebInteractionGate",
+    "authority": "AUTHORITY=NONE · typed remote-response proof required before claiming interaction or remote replies."
+  },
+  {
+    "id": "remote-dialogue-custody",
+    "category": "GOVERNANCE",
+    "name": "Remote Dialogue Custody",
+    "status": "LIVE",
+    "purpose": "Separates observed remote utterances from generated simulations; every explicit simulation receives a visible HYPOTHETICAL_DIALOGUE label and pseudo-live cues are sanitized.",
+    "where": "Web interaction gate / response custody",
+    "authority": "Observed remote dialogue requires source effector + observed timestamp + response id + content hash. No authority transfer."
+  },
+  {
+    "id": "self-deployment-disclosure",
+    "category": "GOVERNANCE",
+    "name": "Self-Deployment Disclosure",
+    "status": "LIVE",
+    "purpose": "Makes SELF_DEPLOYMENT visible in conversational output whenever Direct Research observes Vessie's own public deployment.",
+    "where": "Direct Research response boundary",
+    "authority": "Disclosure only · AUTHORITY=NONE · never upgrades PAGE_READABLE into session or interaction proof."
+  },
+  {
+    "id": "url-observation-router",
+    "category": "GOVERNANCE",
+    "name": "Explicit URL Observation Router",
+    "status": "LIVE",
+    "purpose": "Routes explicit public URLs/bare domains with observational phrasing through Direct Research before page summarization.",
+    "where": "Quick Chat direct research route",
+    "authority": "Routing only · AUTHORITY=NONE · observational URL requests do not imply interaction."
+  },
+  {
+    "id": "role-language-repair",
+    "category": "GOVERNANCE",
+    "name": "Role Language Repair",
+    "status": "LIVE",
+    "purpose": "Prevents stale phrasing that portrays Browsallax as the governor of ordinary chat or simple page reading.",
+    "where": "Direct Research response boundary",
+    "authority": "Surface-language repair only · AUTHORITY=NONE."
+  },
+  {
+    "id": "browser",
+    "category": "BRIDGES",
+    "name": "Browsallax Browser Operator",
+    "status": "CONDITIONAL",
+    "purpose": "Governed browser navigation/research, bounded query interaction, page evidence, failure provenance, and read-only research routing.",
+    "where": "Browser Operator control / Quick Chat live-query route",
+    "authority": "Browser content is untrusted evidence; mutation and sensitive actions remain human-grant/hard-held."
+  },
+  {
+    "id": "brainc",
+    "category": "BRIDGES",
+    "name": "BrainC Hosted",
+    "status": "CONDITIONAL",
+    "purpose": "Same-origin Netlify hosted cognition executor with server-side model credentials and bounded PV-MEM context.",
+    "where": "Provider / Netlify /api/brainc",
+    "authority": "tools_enabled=false; hosted BrainC cannot mutate memory or inherit action authority."
+  },
+  {
+    "id": "phios",
+    "category": "BRIDGES",
+    "name": "PhiOS Bridge",
+    "status": "CONDITIONAL",
+    "purpose": "Narrow Vessie ↔ PhiOS observe / propose / execute(leaseId) client surface.",
+    "where": "PhiOS bridge control",
+    "authority": "Proposal is documentary; execute requires an already-issued lease identity and cannot alter deed scope."
+  },
+  {
+    "id": "ollama",
+    "category": "BRIDGES",
+    "name": "Local Ollama Fabric",
+    "status": "CONDITIONAL",
+    "purpose": "Local model discovery/execution plus thinking, vision, role, residency, and context compatibility handling.",
+    "where": "COMPUTE",
+    "authority": "Installed or discovered does not mean approved or active."
+  },
+  {
+    "id": "cloud-models",
+    "category": "BRIDGES",
+    "name": "Cloud Model Providers",
+    "status": "CONDITIONAL",
+    "purpose": "Configured OpenAI / Anthropic / Gemini / Grok and related remote inference routes.",
+    "where": "COMPUTE / Service settings",
+    "authority": "Provider availability never bypasses Run Capsule or Executor Authorization."
+  },
+  {
+    "id": "agentora",
+    "category": "BRIDGES",
+    "name": "Agentora Hook",
+    "status": "CONDITIONAL",
+    "purpose": "Configurable external agent endpoint retained as an integration hook.",
+    "where": "Service settings",
+    "authority": "External endpoint configuration does not create local Vessie authority."
+  },
+  {
+    "id": "agentception",
+    "category": "BRIDGES",
+    "name": "AgentCeption Hook",
+    "status": "CONDITIONAL",
+    "purpose": "Configurable external agent endpoint retained as an integration hook.",
+    "where": "Service settings",
+    "authority": "Secret path is governed by the normal session/local key policy; endpoint is not a core organ."
+  },
+  {
+    "id": "remote-corridor",
+    "category": "BRIDGES",
+    "name": "Governance Remote Corridor",
+    "status": "CONDITIONAL",
+    "purpose": "Manual ingress for remote collaborator/system messages, proposals, reviews, and artifact notes.",
+    "where": "Settings · Governance",
+    "authority": "Ingress authority is always NONE until a separate local grant exists."
+  },
+  {
+    "id": "turn-envelope",
+    "category": "GOVERNANCE",
+    "name": "PhiTurnEnvelope",
+    "status": "LIVE",
+    "purpose": "One bounded per-attempt routing envelope: WorkObject, PromotionPacket, evidence refs, executor contract, and effector.",
+    "where": "Runtime spine / every concrete model attempt",
+    "authority": "AUTHORITY=NONE; summarizes selected runtime facts without granting or transferring authority."
+  },
+  {
+    "id": "persistence-health",
+    "category": "GOVERNANCE",
+    "name": "Persistence Health",
+    "status": "LIVE",
+    "purpose": "Read-only browser storage pressure diagnostics for localStorage, receipts, archive staging, and fitness rows.",
+    "where": "System Map / console API",
+    "authority": "Diagnostics only; never silently deletes, migrates, compacts, or rewrites user data."
+  },
+  {
+    "id": "receipt-archive",
+    "category": "GOVERNANCE",
+    "name": "Receipt Archive",
+    "status": "LIVE",
+    "purpose": "Keeps the fast recent receipt window bounded while staging overflow and archiving historical custody in IndexedDB.",
+    "where": "Runtime spine / window.PhiReceiptArchive",
+    "authority": "Historical custody only; capacity pressure fails closed and requires export instead of silent deletion."
+  },
+  {
+    "id": "packet-bus",
+    "category": "GOVERNANCE",
+    "name": "Canonical Packet Bus",
+    "status": "LIVE",
+    "purpose": "Immutable ref/digest registry for PromotionPacket, PageEvidencePacket, SummaryArtifact, and executable build evidence.",
+    "where": "Runtime spine / window.PhiPacketBus",
+    "authority": "Reference transport only; conflict detection cannot promote truth or grant execution."
+  },
+  {
+    "id": "evidence-integrity",
+    "category": "GOVERNANCE",
+    "name": "Evidence Reference Integrity",
+    "status": "LIVE",
+    "purpose": "Checks whether canonical WorkObject evidence refs resolve through the Packet Bus, recent receipts, or archive custody.",
+    "where": "Runtime spine / window.PhiEvidenceIntegrity",
+    "authority": "VERIFY_ONLY; external human-declared refs remain declared rather than fabricated as missing packets."
+  },
+  {
+    "id": "boot-contract",
+    "category": "GOVERNANCE",
+    "name": "Independent Boot Contract",
+    "status": "LIVE",
+    "purpose": "Separate pre-main-runtime sentinel that can report a main script parse/runtime failure even when Vessie self-tests never start.",
+    "where": "Boot surface / window.PhiBootContract",
+    "authority": "Observation only; no repair, routing, or execution authority."
+  },
+  {
+    "id": "runtime-spine",
+    "category": "GOVERNANCE",
+    "name": "Runtime Spine Preflight",
+    "status": "LIVE",
+    "purpose": "Checks WorkObject, TurnEnvelope, Promotion Fabric, Packet Bus, evidence integrity, receipt archive, Chamber Fitness, and Persistence Health invariants together.",
+    "where": "System Map / console API",
+    "authority": "VERIFY_ONLY; no routing, provider, evidence, grant, or execution authority."
+  },
+  {
+    "id": "artifact",
+    "category": "OUTPUT",
+    "name": "Φ Artifact Workshop",
+    "status": "LIVE",
+    "purpose": "Creates TXT, Markdown, JSON, HTML, DOCX, PDF, XLSX, PPTX, and ZIP artifacts from completed Vessel replies.",
+    "where": "Reply · FILE / Artifact controls",
+    "authority": "Presentation/output only; cannot promote evidence or authorize execution."
+  },
+  {
+    "id": "workspace-io",
+    "category": "OUTPUT",
+    "name": "Workspace Output Folder",
+    "status": "CONDITIONAL",
+    "purpose": "Operator-granted File System Access API destination for collision-safe artifact writes.",
+    "where": "OUT folder control",
+    "authority": "Explicit current-turn artifact request required; no arbitrary filesystem access."
+  },
+  {
+    "id": "ael",
+    "category": "OUTPUT",
+    "name": "AEL / Event Fabric",
+    "status": "LIVE",
+    "purpose": "Presentation-only semantic event bus and procedural sound themes for real runtime events.",
+    "where": "Audio controls / runtime event fabric",
+    "authority": "Audio reports state and can never establish, modify, or override routing, evidence, consent, verification, or authority."
+  },
+  {
+    "id": "semantic-motion",
+    "category": "OUTPUT",
+    "name": "Semantic Motion",
+    "status": "LIVE",
+    "purpose": "State pulses, routing traces, handoff movement, chamber transitions, active computation, and Reality Gate transitions.",
+    "where": "Focus / Full / LAB",
+    "authority": "Presentation-only subscriber to existing runtime facts."
+  },
+  {
+    "id": "environment-motion",
+    "category": "OUTPUT",
+    "name": "Environmental Motion",
+    "status": "LIVE",
+    "purpose": "LAB-only steam, dust, room lighting, armillary, monitor, and instrument motion.",
+    "where": "LAB view",
+    "authority": "Visual FX only; no provider, permission, gate, handoff, or Ledger mutation."
+  },
+  {
+    "id": "ambient-pc-lights",
+    "category": "OUTPUT",
+    "name": "Ambient PC Lights",
+    "status": "LIVE",
+    "purpose": "LAB-only LED breathing, blinking, brightening, and dimming around the workstation monitors and console hardware.",
+    "where": "Motion controls · LAB view",
+    "authority": "Presentation-only ambient layer; no computational or operational effect."
+  },
+  {
+    "id": "circadian-window",
+    "category": "OUTPUT",
+    "name": "Window Accents",
+    "status": "LIVE",
+    "purpose": "LAB-only subtle star twinkle, slow star drift, and distant night-light shimmer clipped to the existing scenic window artwork.",
+    "where": "Motion controls · LAB view",
+    "authority": "Presentation-only window accent layer seeded from local time; no gating, evidence, provider, or scene replacement effect."
+  },
+  {
+    "id": "canvas",
+    "category": "OUTPUT",
+    "name": "Canvas / Math-Ledger Surface",
+    "status": "LIVE",
+    "purpose": "Large-form workspace for pinned/generated material, math/ledger inspection, and presentation.",
+    "where": "Canvas / Math controls",
+    "authority": "Display/workspace surface; does not independently promote claims or authorize actions."
+  }
+]

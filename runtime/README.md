@@ -5,10 +5,12 @@ This directory contains the **canonical standalone Super Φ.Vessel runtime**.
 ## Canonical runtime
 
 ```text
-Super_PhiVessel_v2.0-alpha.11.0.54.10_Service_Models_Handler_Restoration.html
+Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html
 ```
 
-Version: **v2.0-alpha.11.0.54.10 — Service Models Handler Restoration**
+Version: **v2.0-alpha.11.0.54.12 — BudgetGenius Canonical Outcome Handoff**
+
+[Build and test Classic offline](../tools/classic/README.md).
 
 Integrity metadata is recorded in [MANIFEST.json](MANIFEST.json). High-level runtime status is documented in [../docs/RUNTIME_STATUS.md](../docs/RUNTIME_STATUS.md), and the locked clean-start requirement is documented in [../docs/BLANK_STATE.md](../docs/BLANK_STATE.md).
 
