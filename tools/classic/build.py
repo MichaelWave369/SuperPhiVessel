@@ -1,0 +1,44 @@
+"""Build an offline derivative, leaving the canonical artifact intact."""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+HASHES = {
+    "react": "4b4969fa4ef3594324da2c6d78ce8766fbbc2fd121fff395aedf997db0a99a06",
+    "react-dom": "21758ed084cd0e37e735722ee4f3957ea960628a29dfa6c3ce1a1d47a2d6e4f7",
+}
+
+
+def verified(path, digest):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"SHA-256 mismatch for {path}")
+    return data.decode("utf-8")
+
+
+def build():
+    runtime = json.loads((ROOT / "runtime/MANIFEST.json").read_bytes())["runtime"]
+    html = verified(ROOT / runtime["path"], runtime["sha256"])
+    license_text = (HERE / "vendor/LICENSE").read_text(encoding="utf-8")
+    for name, digest in HASHES.items():
+        js = verified(HERE / "vendor" / (name + ".js"), digest)
+        url = f"https://cdnjs.cloudflare.com/ajax/libs/{name}/18.2.0/umd/{name}.production.min.js"
+        pattern = '<script src="' + re.escape(url) + '"[^>]*></script>'
+        tag = f"<script>/*{license_text}*/\n{js}\n</script>"
+        html, count = re.subn(pattern, lambda _: tag, html)
+        if count != 1:
+            raise ValueError(f"Unexpected script layout for {name}")
+    html, count = re.subn(r'<link href="https://fonts\.googleapis\.com/[^"]+" rel="stylesheet">', "", html)
+    if count != 1:
+        raise ValueError("Check font dependencies before rebuilding")
+    out = ROOT / "dist" / "classic" / "Vessie.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(html.encode("utf-8"))
+    return out
+
+
+if __name__ == "__main__":
+    print(build())
