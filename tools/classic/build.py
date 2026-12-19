@@ -34,6 +34,12 @@ def build():
     html, count = re.subn(r'<link href="https://fonts\.googleapis\.com/[^"]+" rel="stylesheet">', "", html)
     if count != 1:
         raise ValueError("Check font dependencies before rebuilding")
+    panel = (HERE / "aura.html").read_text(encoding="utf-8")
+    reader = (HERE / "stream.js").read_text(encoding="utf-8")
+    if html.count("</body>") < 1 or panel.count("/* STREAM */") != 1:
+        raise ValueError("Missing field view insertion point")
+    before, end, after = html.rpartition("</body>")
+    html = before + panel.replace("/* STREAM */", reader) + end + after
     out = ROOT / "dist" / "classic" / "Vessie.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(html.encode("utf-8"))
