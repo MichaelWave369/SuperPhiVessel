@@ -105,3 +105,13 @@ Candidates include the next mutation, three children within the 12-level limit, 
 The preference score combines shared pitch classes at corresponding chord positions (out of 16), changed chord labels (out of four), and distance to the nearest saved path (mismatched digits including missing positions, divided by the longer length). Balanced weights these 40/30/30 percent, Keep shared tones 80/10/10 and Explore distant paths 10/35/55. Ties use path order. These are creative preferences, with no claim of objective musical quality or measured performance.
 
 Run `node tools/classic/evolution.test.mjs` for ranking and ancestry checks. The offline browser check covers preference changes and explicit save. The published .54.12 release predates this feature. Use the repository HTML for this revision.
+
+## Phase 2H · Seed team preview
+
+In **Φ Aura → CFD Field → Seed garden → Wyld Station**, choose a saved seed and open **Seed team · preview**. The panel reads the saved selection, independent of the current field. Use **Hear original** and **Hear variation** with Classic audio enabled, or export a PhiChord project using **Save variation JSON**.
+
+The digits run left to right on a copy of the four chords. A 1 transposes up a fifth, a 2 rotates left and a 3 reverses the chord order. The original timing slots remain unchanged. For seed 21, the preview rotates left then transposes. Repeated operations can cancel.
+
+Suggested PhiMadaPrime roles illustrate the mapping to Classic's Dreamer, Translator, Builder and Ledger. Ledger review is always included. The panel reads the System Map and cached local settings. Refresh rereads that cache without querying Ollama. Explicit pool membership, completion metadata and Chamber Fitness exclusions affect the display. The contract check validates structure only. The preview grants no authority, contacts no workers and performs no inference. The JSON download contains the variation without assignments or operator data.
+
+Run `node tools/classic/team.test.mjs` for transformation and project checks. The offline and local browser checks cover contract validation, selection changes, export, archive preservation, simulated model assignments and fitness exclusions.

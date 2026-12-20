@@ -47,6 +47,18 @@ with sync_playwright() as pw:
             assert len(roles)==7 and set(roles)=={"general:8b","coder:7b"}, roles
         else:
             assert not roles, roles
+    previous_calls = page.evaluate("calls.length")
+    page.locator("#open").evaluate("(el)=>el.click()")
+    panel = page.get_by_role("dialog", name="Phi Aura")
+    panel.get_by_text("CFD Field", exact=True).click(timeout=3000)
+    panel.locator("#garden > summary").click()
+    panel.locator('[data-child="3"]').click()
+    panel.locator("#saveSeed").click()
+    team = panel.locator("#team")
+    team.locator("summary").click()
+    if team.evaluate("el=>el.open"):
+        team.locator(".plan p").first.wait_for(timeout=2500)
+    assert "coder:7b" in team.inner_text(), team.inner_text()
     assert page.evaluate("""()=>{
       const rows=ollamaCatalog();
       for(let i=0;i<10;i++) chamberFitnessRecord({model:"coder:7b",role:"builder",status:"FAIL"});
@@ -56,6 +68,9 @@ with sync_playwright() as pw:
       try { await localFitInventory("https://example.invalid");return false }
       catch(e) {return e.message.includes("loopback")}
     }""")
+    team.get_by_text("Refresh assignments").click()
+    assert "Excluded by Chamber Fitness" in team.inner_text()
+    assert previous_calls == page.evaluate("calls.length")
     assert set(page.evaluate("calls"))=={"/api/tags","/api/ps","/api/show"}
     assert not errors, errors
     print("Local setup passed cancellation, inventory drift, role assignment and provider filtering")
