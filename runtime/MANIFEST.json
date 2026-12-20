@@ -4,9 +4,9 @@
     "version": "v2.0-alpha.11.0.54.12",
     "name": "BudgetGenius Canonical Outcome Handoff",
     "path": "runtime/Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html",
-    "size_bytes": 13616403,
-    "sha256": "6a3bff35304162e9cc5a54c8c96c52850b33cb3eb7a987af25c2914b0952e291",
-    "git_blob_sha1": "a4858a591d7ba0cecce55ca5789c3177857956d2"
+    "size_bytes": 13622454,
+    "sha256": "65c5bf0fd664866214cd2cc32d60d26a944aef35023374c6b0070517ac11cdd8",
+    "git_blob_sha1": "7732af1d462cc25e90de483607019546c072c6fe"
   },
   "canonical": true,
   "release_status": "ALPHA",
@@ -29,7 +29,7 @@
     ]
   },
   "notes": [
-    "Repository revision with Live Ensemble Workspace. The sealed .54.12 release retains its original bytes.",
+    "Repository revision with Living Project Memory. The sealed .54.12 release retains its original bytes.",
     "The git_blob_sha1 matches the uploaded GitHub blob and is not a substitute for the SHA-256 release digest.",
     "The .54.10 hotfix inherits the .54.8 public data epoch and does not intentionally wipe state created after .54.8.",
     "Service / Models handler restoration was verified in the live Netlify deployment before canonical promotion.",

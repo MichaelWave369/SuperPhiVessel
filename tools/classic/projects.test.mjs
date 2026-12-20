@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const source=readFileSync(new URL("./projects.js",import.meta.url),"utf8");
+let raw=null;
+const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}};
+const {readProjects,writeProject}=Function("localStorage","ensembleProfiles",source+
+  "\nreturn {readProjects,writeProject}")(storage,{Music:[]});
+const pair=["a","b"].map(name=>({name,digest:name,role:"utility"}));
+const project={id:"one",title:"Loop",brief:"blue",decisions:"slow",updated:1,profile:"Music",pair,turns:[],unsent:"SECRET"};
+const first=writeProject(null,project)[0];
+assert.ok(!raw.includes("SECRET"));
+writeProject(null,{...project,id:"two",brief:"other"});
+writeProject(first,{...first,brief:"new"});
+assert.throws(()=>writeProject(first,null),/changed/);
+assert.deepEqual(readProjects().map(p=>p.brief),["new","other"]);
+assert.throws(()=>writeProject(null,{...project,id:"bad",pair:[pair[0],pair[0]]}));
+storage.setItem=()=>{throw Error("quota")};
+assert.throws(()=>writeProject(readProjects()[0],null),/Save failed/);
+assert.equal(readProjects().length,2);
+raw="broken";
+assert.equal(readProjects(),null);
+assert.throws(()=>writeProject(null,project),/invalid/);
+console.log("Project isolation, stale writes and storage failure checks passed");

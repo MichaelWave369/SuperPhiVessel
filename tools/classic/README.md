@@ -288,3 +288,28 @@ endpoint or leaving Settings. The full JSON contains private project text,
 drafts, reviews, final answers and model identifiers. Keep it private.
 The workspace does not add project text to Ensemble Memory. Your local model
 server may keep its own logs.
+
+## Phase 2Q · Living Project Memory
+
+Inside **Live Ensemble Workspace**, open a recommended team and expand
+**Living Project Memory**. Enter a name, brief and decisions. Confirm **Save
+project** to keep the preferred pair, profile, notes and completed conversation
+including drafts and reviews in plain text in browser storage. Unsent input is
+excluded. Use **Update project** after changes, **Save as copy** to branch, or
+**New project with this team** for an empty workspace. Nothing autosaves.
+Avoid storing secrets. Export before moving the HTML or changing browsers.
+
+Resume a project without inference. Its saved team is a preference only.
+To send new requests, first rebuild the preview with matching model names,
+digests, roles and profile, then resume. Changing selection or leaving the
+panel clears unsaved work. If a model changed, the saved conversation remains
+readable and exportable. Choose **Include current brief and decisions this
+turn** to send those fields to both models. This resets after success or
+switching projects. Prior exchange sharing is separate. Earlier answers may
+already contain details from notes.
+
+**Export full conversation** includes current notes and completed turns.
+**Clear live conversation** closes the workspace without deleting saved
+projects. **Delete** requires confirmation and removes only the saved copy.
+An open copy stays visible until closed. Storage errors leave the workspace
+available for export. Reopen the panel to refresh changes made in another tab.
