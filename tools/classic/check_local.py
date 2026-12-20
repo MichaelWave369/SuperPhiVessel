@@ -409,6 +409,56 @@ with sync_playwright() as pw:
     projects.get_by_text("Delete Loop").click()
     assert page.evaluate("readProjects().length===3 && !readProjects().some(p=>p.title==='Loop')")
     assert "Source unavailable → Baseline → Variation" in projects.inner_text()
+    merge=projects.locator("#project-merge")
+    merge.locator(":scope > summary").click()
+    merge.get_by_label("Combined project name").fill("Duet")
+    merge.get_by_label("Preferred team").select_option("1")
+    save_merge=merge.get_by_text("Save combined project")
+    assert save_merge.is_disabled()
+    merge.get_by_label("Combined decisions").fill("Start 96 bpm then reach 120 bpm")
+    merge.get_by_label("Keep left turn 4").check()
+    before=page.evaluate("readProjects()")
+    save_merge.click()
+    combined=page.evaluate("readProjects()")
+    assert combined[1:]==before and combined[0]["kind"]=="confluence"
+    assert len(combined[0]["turns"])==3 and combined[0]["sources"][0]["indices"]==[3]
+    graph=projects.locator("#project-map")
+    graph.locator("summary").click()
+    graph.get_by_label("Focus version").select_option(combined[0]["id"])
+    graph.get_by_role("button",name="Left · turns 4").click()
+    graph.get_by_role("button",name="Child · Duet").click()
+    graph.get_by_text("Open focused version").click()
+    assert live.locator("article").count()==3
+    archive=projects.locator("#project-archive")
+    archive.locator("summary").click()
+    with page.expect_download(timeout=4000) as export:
+        archive.get_by_text("Export all saved projects").click()
+    payload=export.value.path().read_bytes()
+    assert json.loads(payload)["projects"]==combined
+    fresh=browser.new_page(offline=True,service_workers="block")
+    fresh.on("pageerror",lambda e: errors.append(str(e)))
+    fresh.goto(build().as_uri())
+    fresh.locator('button[title="SERVICE · settings and service bay"]').evaluate("(el)=>el.click()")
+    fresh.get_by_text("◈ Models",exact=True).click(timeout=4000)
+    for name in ["local-tournament","ensemble-composer","live-ensemble","living-projects","project-archive"]:
+        fresh.locator("#"+name+" > summary").click(timeout=4000)
+    importer=fresh.locator("#project-archive")
+    upload=importer.locator('input[type="file"]')
+    upload.set_input_files({"name":"bad.json","mimeType":"application/json","buffer":b"{}"})
+    importer.get_by_text("Invalid or unsupported",exact=False).wait_for(timeout=3000)
+    for n in [0,1]:
+        upload.set_input_files({"name":"saved.json","mimeType":"application/json","buffer":payload})
+        restore=importer.get_by_text("Restore as new copies")
+        restore.wait_for(timeout=3000)
+        assert len(fresh.evaluate("readProjects()"))==len(combined)*n
+        restore.click()
+        rows=fresh.evaluate("readProjects()")
+        assert len(rows)==len(combined)*(n+1)
+        assert rows[0]["turns"]==combined[0]["turns"]
+        assert [next(r["title"] for r in rows[:len(combined)] if r["id"]==s["id"]) for s in rows[0]["sources"]]==["Baseline","Variation"]
+        assert len(set(r["id"] for r in rows))==len(rows)
+    fresh.close()
+    print("Confluence, lineage navigation and fresh browser restore passed")
     assert not errors, errors
     print("Local setup passed cancellation, inventory drift, role assignment and provider filtering")
     browser.close()
