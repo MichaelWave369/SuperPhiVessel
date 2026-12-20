@@ -79,7 +79,7 @@ function LocalTournament({url,models,stage}) {
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    showReview(null);
+    if(!choice?.live) showReview(null);
     if(!choice) preview(null);
     if(creative) clearCreative();
     else if(!apply && !compose) setReport(null);
@@ -112,6 +112,20 @@ function LocalTournament({url,models,stage}) {
           const plan=current.find(p=>p.profile===profile);
           const match=plan && rehearsalOptions(plan).find(p=>JSON.stringify(p)===JSON.stringify(pair));
           if(!match) throw Error("Pair changed. Refresh preview.");
+          if(choice.live){
+            if(!plan.pairs.includes(match)) throw Error("Refresh team");
+            if(!window.confirm(["Send this live turn to "+inventory.base+"?",profile,
+              "Lead drafts and revises · "+match[0].name,"Partner reviews · "+match[1].name,
+              "Both receive the current request"+(choice.live.previous?" plus the previous request and final answer.":" only as project context."),
+              "Draft goes to partner. Review returns to lead. Three calls, up to 768 output tokens each.",
+              "Ten minute approval. GPU preflight may load or unload models. No automatic assignments."].join("\n"))){
+              notify("Cancelled before inference.");return;
+            }
+            const turn=await liveTurn({...choice,pair:match},inventory.base,fresh,allowed,signal,notify);
+            signal.throwIfAborted();
+            notify("Live turn complete.");
+            return turn;
+          }
           if(!window.confirm(["Start local ensemble rehearsal?",inventory.base,profile,rehearsalTasks[profile],
             "Lead and final revision · "+pair[0].name,"Partner and critique · "+pair[1].name,
             "Two independent answers, then both drafts go to the partner. Both drafts and critique go to the lead.",
@@ -198,6 +212,10 @@ function LocalTournament({url,models,stage}) {
       notify("Finished "+tasks+" trials. Settings unchanged.");
     } catch(error) {
       if(active.current===ctl) {
+        if(choice?.live){
+          notify(signal.aborted?"Live turn stopped. No turn added.":"Live turn incomplete. Check local models, team eligibility and context size. Refresh preview before retrying.");
+          return;
+        }
         preview(null);
         if(!choice) setReport(null);
         notify(signal.aborted?"Stopped. No recommendations.":"Tournament stopped · "+String(error.message).slice(0,180));
@@ -243,6 +261,8 @@ function LocalTournament({url,models,stage}) {
       h("p",null,"Run the tournament and lock blind ratings in either order with the same selection. Select all chambers for all four profiles. Preview rechecks local metadata only. No assignments or inference."),
       h("button",{disabled:busy||!ratings||report?.key!==key,onClick:()=>run(false,false,true)},"Preview ensembles"),
       plans && h(EnsemblePreview,{plans}),
+      h(LiveWorkspace,{key,plans,busy,message,stop:()=>active.current?.abort(),
+        send:choice=>run(false,false,true,choice)}),
       plans && plans.some(p=>p.count) && h("div",{id:"ensemble-rehearsal"},
         h("strong",null,"Ensemble Rehearsal"),
         h("p",null,"Choose a suggested pair for four local calls. Starting another run clears the review."),

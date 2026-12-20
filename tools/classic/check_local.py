@@ -161,7 +161,7 @@ with sync_playwright() as pw:
     tour.get_by_text("Personality and creative aptitude").click()
     creative = tour.get_by_text("Run blind creative review")
     tour.get_by_text("Adaptive Ensemble Composer").click()
-    compose=tour.get_by_text("Preview ensembles")
+    compose=tour.get_by_role("button",name="Preview ensembles",exact=True)
     assert compose.is_disabled()
     for mode in ["cancel","creative","partial"]:
         page.evaluate("s=>{inputs=[];preview='';scenario=s}",mode)
@@ -237,6 +237,52 @@ with sync_playwright() as pw:
             assert "take7" not in saved_rows and "take9" not in saved_rows
             assert json.loads(saved_rows)["rows"][0]["scores"]==[2,2,4]
             review.get_by_text("Clear rehearsal").click()
+            live=tour.locator("#live-ensemble")
+            live.locator(":scope > summary").click()
+            live.get_by_text("Open Music",exact=False).click(timeout=3000)
+            request=live.get_by_label("Live project request")
+            send=live.get_by_text("Send to team")
+            request.fill("Private loop 880")
+            page.evaluate("scenario='cancel';preview=''")
+            send.click(timeout=3000)
+            page.wait_for_function("!!preview")
+            send.wait_for(timeout=5000)
+            assert page.evaluate("inputs.length")==10
+            page.evaluate("scenario='jam'")
+            send.click(timeout=3000)
+            live.locator("article").wait_for(timeout=10000)
+            assert page.evaluate("""()=>{
+              const [a,b,c]=inputs.slice(10);
+              const content=x=>JSON.parse(x.messages.at(-1).content);
+              return inputs.length===13 && a.model===c.model && a.model!==b.model &&
+                content(a).request==="Private loop 880" && !content(a).previous &&
+                content(b).draft==="take11" && content(c).review==="take12" &&
+                inputs.slice(10).every(x=>x.messages.length===2&&x.options.num_predict===768);
+            }""")
+            request.fill("Continue the loop")
+            live.locator('input[type="checkbox"]').check()
+            send.click()
+            live.locator("article").nth(1).wait_for(timeout=10000)
+            assert page.evaluate("""()=>inputs.slice(13).every(x=>{
+              const p=JSON.parse(x.messages.at(-1).content).previous;
+              return p.answer==="take13" && p.prompt==="Private loop 880" && Object.keys(p).length===2;
+            })""")
+            assert not live.locator('input[type="checkbox"]').is_checked()
+            request.fill("Do not complete")
+            page.evaluate("scenario='hold'")
+            send.click()
+            page.wait_for_function("inputs.length===17",timeout=5000)
+            live.get_by_text("Stop active run").click()
+            send.wait_for(timeout=5000)
+            assert live.locator("article").count()==2
+            assert request.input_value()=="Do not complete"
+            assert page.evaluate("!JSON.stringify(localStorage).includes('Private loop 880') && readEnsembleMemory().length===1")
+            with page.expect_download(timeout=3000) as transcript:
+                live.get_by_text("Export full conversation").click()
+            assert len(json.loads(transcript.value.path().read_text())["turns"])==2
+            live.get_by_text("Clear live conversation").click()
+            assert live.locator("article").count()==0
+            page.evaluate("inputs=inputs.slice(0,10)")
             page.evaluate("scenario='hold'")
             rehearse.click()
             page.wait_for_function("inputs.length===11",timeout=5000)

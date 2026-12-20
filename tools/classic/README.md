@@ -262,3 +262,29 @@ the displayed suggestions. If storage is unavailable the preview uses base
 fit alone and makes no claims about which pairs are untested. Saving or
 clearing history updates the preview. Rehearsal rechecks eligibility before
 confirmation. No preview starts inference or changes assignments.
+
+## Phase 2P · Live Ensemble Workspace
+
+Open **Service → Models → Local aptitude tournament → Adaptive Ensemble
+Composer**. After running both assessments and locking ratings, choose
+**Preview ensembles → Live Ensemble Workspace**. Open one recommended pair.
+Experimental alternatives stay in rehearsal. Enter a request (up to 3,000
+characters), choose **Send to team** and review the endpoint and model names.
+
+Both models see the request. The partner reviews the lead draft. The lead
+receives the draft and review for a final response. Each turn needs separate
+confirmation for three local Ollama calls with up to 768 output tokens each.
+The ten-minute window and model eligibility are checked between calls.
+GPU preflight can change residency. Stop cancels the client turn and keeps
+the input. Already submitted requests may continue on the server.
+
+For follow-ups, optionally include the immediately preceding request and
+final answer. This option resets after success. Other chats, files, previous
+critiques and benchmark scores are excluded. Treat generated text as advice.
+No code is executed or assignments changed by this workspace.
+
+The thread lives in the open panel. Export before changing models, chambers,
+endpoint or leaving Settings. The full JSON contains private project text,
+drafts, reviews, final answers and model identifiers. Keep it private.
+The workspace does not add project text to Ensemble Memory. Your local model
+server may keep its own logs.

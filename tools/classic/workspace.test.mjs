@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const source=readFileSync(new URL("./workspace.js",import.meta.url),"utf8");
+const calls=[];
+const {liveTurn}=Function("callOllama",source+"\nreturn {liveTurn}")(async(...args)=>{
+  calls.push(args);
+  return {reply:"response "+calls.length};
+});
+const pair=["a","b"].map(name=>({name,digest:name,role:name}));
+const request={profile:"Music",pair,live:{prompt:"hello"}};
+const signal=new AbortController().signal;
+const send=(allowed,check=async()=>{})=>liveTurn(request,"http://localhost:11434",check,allowed,signal,()=>{});
+await assert.rejects(send(()=>false));
+assert.equal(calls.length,0);
+let checks=0;
+await assert.rejects(send(()=>true,async()=>{if(++checks===2) throw Error("drift")}),/drift/);
+assert.equal(calls.length,1);
+calls.length=0;
+const turn=await send(()=>true);
+assert.deepEqual(calls.map(c=>c[1]),["a","b","a"]);
+assert.equal(turn.answer,"response 3");
+assert.deepEqual(JSON.parse(calls[2][4]),{request:"hello",draft:"response 1",review:"response 2"});
+assert.ok(calls.every(c=>!c[3].length && !c[5].length && c[6]===signal));
+console.log("Live handoff and revoked eligibility checks passed");
