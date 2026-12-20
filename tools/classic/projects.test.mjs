@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const source=readFileSync(new URL("./projects.js",import.meta.url),"utf8");
+const source=["confluence.js","projects.js"].map(file=>readFileSync(new URL(file,import.meta.url),"utf8")).join("\n");
 let raw=null;
 const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}};
 const {readProjects,writeProject,deriveProject,projectLineage}=Function("localStorage","ensembleProfiles",source+

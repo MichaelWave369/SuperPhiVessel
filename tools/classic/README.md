@@ -334,3 +334,48 @@ titles. The source timestamp identifies the version used. Make a checkpoint
 first if you need the exact original for later comparison. Deleting a source
 leaves descendants intact and marks the missing link. No model calls occur
 when branching, saving checkpoints or comparing versions.
+
+## Phases 2S–2U · Confluence, lineage and portable archives
+
+Open **Living Project Memory** inside the Classic Live Ensemble Workspace.
+All three features work offline with saved versions. They make no inference
+calls and grant no model or routing permissions.
+
+### 2S · Project Confluence
+
+In **Compare saved versions**, choose two different versions and expand
+**Project Confluence**. Name the new project. For each differing brief or
+decision field, choose a side, clear it or write a resolution. Pick a
+preferred team. Shared opening turns are kept once. Inspect and select
+additional completed turns from the left and right versions. Selection
+includes the request, draft, critique and answer. Left contributions precede
+right contributions. Review the counts and confirm **Save combined project**.
+
+The new version records both parent IDs, source timestamps, shared prefix
+length, selected turn indices and preferred team source. Neither parent nor
+the open workspace changes. Resume the combined version separately. Save
+checkpoints first if the exact source versions need to stay available.
+
+### 2T · Project lineage
+
+Choose **Focus version** in **Project lineage** or follow a parent or child
+button. The map shows one neighborhood at a time. Parent buttons indicate
+later edits and missing sources remain labeled. **Open focused version**
+resumes the selected project with the usual unsaved-work check. Combined
+projects can be edited, checkpointed and branched like other projects.
+
+### 2U · Portable project archive
+
+Save edits before choosing **Portable project archive → Export all saved
+projects**. Keep Vessie-projects.json private. The plain-text archive includes
+all saved projects, notes, conversations, model IDs, checkpoints and ancestry.
+It excludes unsaved work, model files, provider settings and Ensemble Memory.
+Limits are 16 MiB and 2,000 versions. Browser storage quotas may be smaller.
+
+On another copy of Classic with this feature, choose **Inspect archive**.
+Review names and counts before **Restore as new copies**. Restore assigns
+fresh IDs to every version and remaps both parent links, including gaps.
+Repeating a restore creates another independent collection. No existing
+version is overwritten. The browser writes the collection in one operation.
+If space runs out the previous collection remains. Only restore trusted
+files. Structural checks cannot establish who created the file.
