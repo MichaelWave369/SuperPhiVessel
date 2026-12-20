@@ -50,7 +50,9 @@ function LocalTournament({url,models,stage}) {
   const [ratings,lock]=React.useState(null);
   const memory=useEnsembleMemory();
   const [sessionReview,showReview]=React.useState(null);
-  const [plans,preview]=React.useState(null);
+  const [snapshot,preview]=React.useState(null);
+  const plans=React.useMemo(()=>snapshot && composeEnsembles(snapshot.entries,snapshot.technical,
+    snapshot.ratings,memory.rows),[snapshot,memory.rows]);
   function clearCreative(){showReview(null);setCards(null);lock(null);preview(null)}
   const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
@@ -103,10 +105,12 @@ function LocalTournament({url,models,stage}) {
         if(!ratings || report?.key!==key) throw Error("Repeat both reviews.");
         await fresh();
         const technical=tournamentRanking(entries,roles,report.results,allowed);
-        const current=composeEnsembles(entries,technical,ratings);
+
         if(choice){
           const {profile,pair}=choice;
-          const match=current.find(p=>p.profile===profile)?.pairs.find(p=>JSON.stringify(p)===JSON.stringify(pair));
+          const current=composeEnsembles(entries,technical,ratings,readEnsembleMemory());
+          const plan=current.find(p=>p.profile===profile);
+          const match=plan && rehearsalOptions(plan).find(p=>JSON.stringify(p)===JSON.stringify(pair));
           if(!match) throw Error("Pair changed. Refresh preview.");
           if(!window.confirm(["Start local ensemble rehearsal?",inventory.base,profile,rehearsalTasks[profile],
             "Lead and final revision · "+pair[0].name,"Partner and critique · "+pair[1].name,
@@ -121,7 +125,7 @@ function LocalTournament({url,models,stage}) {
           notify("Rehearsal ready. Rate three answers below.");
           return;
         }
-        preview(current);
+        preview({entries,technical,ratings});
         notify("Ensemble preview refreshed. Settings unchanged.");
         return;
       }
@@ -242,8 +246,8 @@ function LocalTournament({url,models,stage}) {
       plans && plans.some(p=>p.count) && h("div",{id:"ensemble-rehearsal"},
         h("strong",null,"Ensemble Rehearsal"),
         h("p",null,"Choose a suggested pair for four local calls. Starting another run clears the review."),
-        plans.flatMap(({profile,pairs})=>pairs.map(pair=>h("button",{key:JSON.stringify([profile,pair]),disabled:busy,
-          onClick:()=>run(false,false,true,{profile,pair})},"Rehearse "+profile+" · "+pair.map(s=>s.name).join(" + ")))),
+        plans.flatMap(plan=>rehearsalOptions(plan).map(pair=>h("button",{key:JSON.stringify([plan.profile,pair]),disabled:busy,
+          onClick:()=>run(false,false,true,{profile:plan.profile,pair})},"Rehearse "+plan.profile+" · "+pair.map(s=>s.name).join(" + ")+(pair===plan.explore?" · try next":"")))),
         sessionReview && h(RehearsalReview,{session:sessionReview,memory,clear:()=>{showReview(null);notify("")}}))),
     report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
