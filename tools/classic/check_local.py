@@ -82,6 +82,8 @@ with sync_playwright() as pw:
         if(path!=="/api/chat")return metadata(url,opts);
         const body=JSON.parse(opts.body);
         inputs.push(body);
+        if(scenario==="jam") return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,
+          prompt_eval_count:90,message:{role:"assistant",content:"take"+inputs.length}});
         if(["creative","partial"].includes(scenario)){
           if(scenario==="partial" && inputs.length===1) return Response.json({error:"unavailable"});
           return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,prompt_eval_count:90,
@@ -192,13 +194,49 @@ with sync_playwright() as pw:
         if mode=="creative":
             assert "translator → coder:7b" in music.inner_text(),music.inner_text()
             assert "synthesis → general:8b" in music.inner_text()
+            rehearse=tour.get_by_text("Rehearse Music",exact=False)
+            review=tour.locator("#rehearsal-review")
+            page.evaluate("scenario='cancel';preview=''")
+            rehearse.click()
+            page.wait_for_function("!!preview")
+            assert page.evaluate("inputs.length")==6
+            page.evaluate("scenario='jam';preview=''")
+            rehearse.click()
+            review.wait_for(timeout=10000)
+            assert page.evaluate("""()=>{
+              const [a,b,c,d]=inputs.slice(6);
+              return inputs.length===10 && JSON.stringify(a.messages)===JSON.stringify(b.messages)
+                && a.model===d.model && b.model===c.model && a.model!==b.model
+                && c.messages.at(-1).content.includes('take7') && c.messages.at(-1).content.includes('take8')
+                && d.messages.at(-1).content.includes('take9')
+                && inputs.slice(6).every(x=>x.options.num_predict===768);
+            }""")
+            assert "coder:7b" not in review.inner_text()
+            reveal_answers=review.get_by_text("Lock and reveal answers")
+            assert reveal_answers.is_disabled()
+            for row in review.locator("blockquote").all():
+                row.locator("..").locator("select").select_option("4" if "take10" in row.inner_text() else "2")
+            reveal_answers.click()
+            assert "Revision preferred" in review.inner_text()
+            assert "coder:7b" in review.inner_text()
+            with page.expect_download(timeout=3000) as saved:
+                review.get_by_text("Export rehearsal ratings").click()
+            evidence=saved.value.path().read_text()
+            assert "take7" not in evidence and json.loads(evidence)["outcome"]["delta"]==2
+            review.get_by_text("Clear rehearsal").click()
+            page.evaluate("scenario='hold'")
+            rehearse.click()
+            page.wait_for_function("inputs.length===11",timeout=5000)
+            tour.get_by_text("Stop tournament").click()
+            rehearse.wait_for(state="detached",timeout=4000)
+            assert review.count()==0
         else:
             assert "Suggested pair" not in music.inner_text()
             page.evaluate("scenario='drift';preview='yes'")
             compose.click()
             tour.get_by_text("Tournament stopped",exact=False).wait_for(timeout=4000)
             assert tour.locator("#ensemble-preview").count()==0
-        assert page.evaluate("inputs.length")==6
+        assert page.evaluate("inputs.length")==(11 if mode=="creative" else 6)
         assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
         tour.get_by_text("Clear creative session").click()
         assert compose.is_disabled()

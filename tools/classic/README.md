@@ -197,3 +197,25 @@ creative rating contributing 25%. These are preference heuristics. The two
 seat scores are averaged across each possible pair with distinct digests.
 The preview shows up to three equally best pairs and the total tie count.
 It does not measure interaction quality, actual workload success or GPU fit.
+
+## Phase 2M · Ensemble Rehearsal
+
+After **Preview ensembles**, choose **Rehearse** for one suggested pair.
+Review the fixed profile task, lead, partner and scope before confirming.
+The two models receive identical independent prompts. The partner then
+critiques both drafts. The lead receives both drafts and the critique and
+writes the revision. All four requests run sequentially through local Ollama.
+Each allows 768 output tokens. Responses above 2,400 characters stop the
+run. The ten-minute grant is checked between calls. Stop cancels the client
+run and discards partial results. GPU preflight can change model residency.
+
+Rate the three shuffled answers on the same 0–4 scale. Lock to reveal the
+authors and partner critique. The displayed change is the revision rating
+minus the higher solo rating. A positive change expresses a preference in
+this trial. Additional context and compute may contribute. Voice or style
+may identify the author. No routing, fitness or saved assignment changes
+follow from the rating.
+
+Export before starting another run or preview. The JSON includes model
+names, digests, grant IDs, fixture hashes, scores and outcome. Drafts and
+critique are excluded. Clearing a review leaves local grant receipts intact.

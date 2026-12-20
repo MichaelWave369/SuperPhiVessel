@@ -59,6 +59,8 @@ def build():
         raise ValueError("Creative review differs from source")
     if html.count((HERE / "ensemble.js").read_text(encoding="utf-8")) != 1:
         raise ValueError("Ensemble preview differs from source")
+    if html.count((HERE / "rehearsal.js").read_text(encoding="utf-8")) != 1:
+        raise ValueError("Rehearsal differs from source")
     if html.count(expected) != 1:
         raise ValueError("Inline Aura modules differ from tools/classic")
     return ROOT / runtime["path"]
