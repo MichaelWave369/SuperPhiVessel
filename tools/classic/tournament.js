@@ -48,8 +48,9 @@ function LocalTournament({url,models,stage}) {
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
   const [ratings,lock]=React.useState(null);
+  const [sessionReview,showReview]=React.useState(null);
   const [plans,preview]=React.useState(null);
-  function clearCreative(){setCards(null);lock(null);preview(null)}
+  function clearCreative(){showReview(null);setCards(null);lock(null);preview(null)}
   const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
   const active=React.useRef(null);
@@ -69,13 +70,14 @@ function LocalTournament({url,models,stage}) {
     const pool=brainApprovedModelsState();
     return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
   }
-  async function run(apply=false,creative=false,compose=false) {
+  async function run(apply=false,creative=false,compose=false,choice=null) {
     const tasks=creative?entries.length*creativeScenes.length:entries.length*roles.length*2;
     if(active.current || duplicate || entries.length<2 || !tasks) return;
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    preview(null);
+    showReview(null);
+    if(!choice) preview(null);
     if(creative) clearCreative();
     else if(!apply && !compose) setReport(null);
     try {
@@ -100,7 +102,25 @@ function LocalTournament({url,models,stage}) {
         if(!ratings || report?.key!==key) throw Error("Repeat both reviews.");
         await fresh();
         const technical=tournamentRanking(entries,roles,report.results,allowed);
-        preview(composeEnsembles(entries,technical,ratings));
+        const current=composeEnsembles(entries,technical,ratings);
+        if(choice){
+          const {profile,pair}=choice;
+          const match=current.find(p=>p.profile===profile)?.pairs.find(p=>JSON.stringify(p)===JSON.stringify(pair));
+          if(!match) throw Error("Pair changed. Refresh preview.");
+          if(!window.confirm(["Start local ensemble rehearsal?",inventory.base,profile,rehearsalTasks[profile],
+            "Lead and final revision · "+pair[0].name,"Partner and critique · "+pair[1].name,
+            "Two independent answers, then both drafts go to the partner. Both drafts and critique go to the lead.",
+            "4 calls · 768 output tokens each · 10 minute session. GPU preflight may change residency.",
+            "Synthetic task only. No routing changes. Replaces previous rehearsal."].join("\n"))){
+            notify("Cancelled before inference.");return;
+          }
+          const review=await rehearse(profile,match,inventory.base,fresh,allowed,signal,notify);
+          signal.throwIfAborted();
+          showReview(review);
+          notify("Rehearsal ready. Rate three answers below.");
+          return;
+        }
+        preview(current);
         notify("Ensemble preview refreshed. Settings unchanged.");
         return;
       }
@@ -173,7 +193,8 @@ function LocalTournament({url,models,stage}) {
       notify("Finished "+tasks+" trials. Settings unchanged.");
     } catch(error) {
       if(active.current===ctl) {
-        setReport(null);
+        preview(null);
+        if(!choice) setReport(null);
         notify(signal.aborted?"Stopped. No recommendations.":"Tournament stopped · "+String(error.message).slice(0,180));
       }
     } finally {
@@ -215,7 +236,13 @@ function LocalTournament({url,models,stage}) {
       h("summary",null,"Adaptive Ensemble Composer"),
       h("p",null,"Run the tournament and lock blind ratings in either order with the same selection. Select all chambers for all four profiles. Preview rechecks local metadata only. No assignments or inference."),
       h("button",{disabled:busy||!ratings||report?.key!==key,onClick:()=>run(false,false,true)},"Preview ensembles"),
-      plans && h(EnsemblePreview,{plans})),
+      plans && h(EnsemblePreview,{plans}),
+      plans && plans.some(p=>p.count) && h("div",{id:"ensemble-rehearsal"},
+        h("strong",null,"Ensemble Rehearsal"),
+        h("p",null,"Choose a suggested pair for four local calls. Starting another run clears the review."),
+        plans.flatMap(({profile,pairs})=>pairs.map(pair=>h("button",{key:JSON.stringify([profile,pair]),disabled:busy,
+          onClick:()=>run(false,false,true,{profile,pair})},"Rehearse "+profile+" · "+pair.map(s=>s.name).join(" + ")))),
+        sessionReview && h(RehearsalReview,{session:sessionReview,clear:()=>{showReview(null);notify("")}}))),
     report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
       report.table.map(r=>h("section",{key:r.role,style:{borderTop:"1px solid #567",paddingBlock:6}},
