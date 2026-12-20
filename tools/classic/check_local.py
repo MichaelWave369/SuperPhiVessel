@@ -280,6 +280,33 @@ with sync_playwright() as pw:
             with page.expect_download(timeout=3000) as transcript:
                 live.get_by_text("Export full conversation").click()
             assert len(json.loads(transcript.value.path().read_text())["turns"])==2
+            projects=live.locator("#living-projects")
+            projects.locator("summary").click()
+            projects.get_by_label("Project name").fill("Loop")
+            projects.get_by_label("Project brief").fill("Secret blue garden")
+            projects.get_by_label("Project decisions").fill("120 bpm")
+            projects.get_by_text("Save project",exact=True).click()
+            assert page.evaluate("readProjects()[0].turns.length===2 && !JSON.stringify(readProjects()).includes('Do not complete')")
+            page.evaluate("scenario='jam'")
+            request.fill("Continue without notes")
+            send.click()
+            live.locator("article").nth(2).wait_for(timeout=10000)
+            assert page.evaluate("inputs.slice(-3).every(x=>!JSON.stringify(x).includes('Secret blue garden'))")
+            consent=live.get_by_text("Include current brief",exact=False).locator("input")
+            consent.check()
+            request.fill("Continue with notes")
+            send.click()
+            live.locator("article").nth(3).wait_for(timeout=10000)
+            assert not consent.is_checked()
+            assert page.evaluate("inputs.slice(-3).every(x=>JSON.parse(x.messages.at(-1).content).notes.brief==='Secret blue garden')")
+            projects.get_by_text("Update project",exact=True).click()
+            assert page.evaluate("readProjects()[0].turns.length===4")
+            projects.get_by_text("New project with this team").click()
+            assert not projects.get_by_label("Project brief").input_value()
+            assert live.locator("article").count()==0
+            projects.get_by_label("Project name").fill("Second")
+            projects.get_by_text("Save project",exact=True).click()
+            assert page.evaluate("readProjects().length===2")
             live.get_by_text("Clear live conversation").click()
             assert live.locator("article").count()==0
             page.evaluate("inputs=inputs.slice(0,10)")
@@ -345,6 +372,19 @@ with sync_playwright() as pw:
     page.evaluate("window.confirm=()=>true")
     history.get_by_text("Clear ensemble history").click(timeout=3000)
     assert page.evaluate("readEnsembleMemory().length")==0
+    tour.get_by_text("Adaptive Ensemble Composer").click()
+    live.locator(":scope > summary").click()
+    projects.locator("summary").click()
+    projects.get_by_text("Resume Loop").click(timeout=3000)
+    assert live.locator("article").count()==4
+    assert projects.get_by_label("Project decisions").input_value()=="120 bpm"
+    assert not consent.is_checked() and send.is_disabled()
+    page.evaluate("window.confirm=()=>true")
+    projects.get_by_text("Resume Second").click()
+    assert not projects.get_by_label("Project brief").input_value()
+    assert live.locator("article").count()==0
+    projects.get_by_text("Delete Loop").click()
+    assert page.evaluate("readProjects().length===1 && readProjects()[0].title==='Second'")
     assert not errors, errors
     print("Local setup passed cancellation, inventory drift, role assignment and provider filtering")
     browser.close()

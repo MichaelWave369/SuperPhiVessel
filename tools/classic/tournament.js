@@ -116,7 +116,8 @@ function LocalTournament({url,models,stage}) {
             if(!plan.pairs.includes(match)) throw Error("Refresh team");
             if(!window.confirm(["Send this live turn to "+inventory.base+"?",profile,
               "Lead drafts and revises · "+match[0].name,"Partner reviews · "+match[1].name,
-              "Both receive the current request"+(choice.live.previous?" plus the previous request and final answer.":" only as project context."),
+              "Both receive the current request"+(choice.live.previous?" plus the previous request and final answer":"")+
+                (choice.live.notes?" and the project brief and decisions.":" without project notes."),
               "Draft goes to partner. Review returns to lead. Three calls, up to 768 output tokens each.",
               "Ten minute approval. GPU preflight may load or unload models. No automatic assignments."].join("\n"))){
               notify("Cancelled before inference.");return;

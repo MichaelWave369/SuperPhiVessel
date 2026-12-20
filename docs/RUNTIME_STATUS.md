@@ -5,10 +5,10 @@ Canonical runtime: **v2.0-alpha.11.0.54.12 — BudgetGenius Canonical Outcome Ha
 The [manifest](../runtime/MANIFEST.json) identifies the repository release. [Standalone verification and tests](../tools/classic/README.md) preserve its bytes.
 
 - Path: `runtime/Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html`
-- Size: 13,616,403 bytes
-- SHA-256: `6a3bff35304162e9cc5a54c8c96c52850b33cb3eb7a987af25c2914b0952e291`
+- Size: 13,622,454 bytes
+- SHA-256: `65c5bf0fd664866214cd2cc32d60d26a944aef35023374c6b0070517ac11cdd8`
 
-The current repository HTML includes Garden Evolution, Seed team previews, local aptitude comparison, tournament, blind creative review, Adaptive Ensemble Composer, Ensemble Rehearsal, Ensemble Memory, adaptive team recommendations and Live Ensemble Workspace. The sealed .54.12 release retains its earlier bytes and checksum. See [release notes](releases/v2.0-alpha.11.0.54.12.md).
+The current repository HTML includes Garden Evolution, Seed team previews, local aptitude comparison, tournament, blind creative review, Adaptive Ensemble Composer, Ensemble Rehearsal, Ensemble Memory, adaptive team recommendations, Live Ensemble Workspace and Living Project Memory. The sealed .54.12 release retains its earlier bytes and checksum. See [release notes](releases/v2.0-alpha.11.0.54.12.md).
 
 ## Historical production baseline · .54.10 Service Models Handler Restoration
 
