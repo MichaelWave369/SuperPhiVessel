@@ -115,3 +115,15 @@ The digits run left to right on a copy of the four chords. A 1 transposes up a f
 Suggested PhiMadaPrime roles illustrate the mapping to Classic's Dreamer, Translator, Builder and Ledger. Ledger review is always included. The panel reads the System Map and cached local settings. Refresh rereads that cache without querying Ollama. Explicit pool membership, completion metadata and Chamber Fitness exclusions affect the display. The contract check validates structure only. The preview grants no authority, contacts no workers and performs no inference. The JSON download contains the variation without assignments or operator data.
 
 Run `node tools/classic/team.test.mjs` for transformation and project checks. The offline and local browser checks cover contract validation, selection changes, export, archive preservation, simulated model assignments and fitness exclusions.
+
+## Phase 2I · Local aptitude
+
+Start Ollama on the same computer. Open the repository HTML, choose **Service → Models**, verify your loopback URL and **Scan installed models**. Expand **Local aptitude · compare two models**. Select a role and two distinct installed local completion models. Review the fixed task before confirming **Run local comparison**.
+
+Each comparison runs one frozen Challenger Bench task per model in order. The existing GPU preflight may load or unload models. Each request uses a 768-token output ceiling and the existing 180-second inference timeout. Stop trial requests cancellation. The test checks model digests before and after inference. A failed transport or changed inventory leaves no usable comparison. Classic records a scoped grant and completed measurement receipts. The panel displays digest prefixes, pass/fail, latency and available token counts.
+
+A pass requires the existing fixture score of 1 and a JSON response of the expected shape. These are narrow contract checks. They do not establish factual accuracy, overall ability or a speed ranking. Loading and residency can affect latency. Both lens roles use the same counterpoint task.
+
+If exactly one model passes, **Stage passing model** rechecks the inventory, explicit pool and Chamber Fitness before asking to change only the selected role in the settings draft. Review thinking settings and use **Save Settings** separately. Neither a tie nor two failures offers a preference. Trial results never silently replace Auto-Configure choices. Leave the panel open while testing. The sealed .54.12 release predates this feature.
+
+The offline fixture suite in check_local.py simulates Ollama responses and does not contact your hardware.

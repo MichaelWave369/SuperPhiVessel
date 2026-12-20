@@ -47,6 +47,77 @@ with sync_playwright() as pw:
             assert len(roles)==7 and set(roles)=={"general:8b","coder:7b"}, roles
         else:
             assert not roles, roles
+    trial = page.locator("#local-aptitude")
+    trial.locator("summary").click()
+    assert trial.locator("select").first.locator("option").count()==7
+    assert page.evaluate("""()=>{
+        const valid={
+          utility:{answer:"partial",uncertainty:"unknown",next_action:"inspect"},
+          lensPrimary:{analysis:"tradeoff",counterpoint:"cost",uncertainty:"high"},
+          synthesis:{synthesis:"cache",alternatives:["a","b"],uncertainty:"high"},
+          translator:{claim_class:"analogy",hypothesis:"possible",evidence_status:"UNTESTED",mechanism_status:"NOT_ESTABLISHED"},
+          builder:{implementation:["design"],tests:["unit"],execution_status:"NOT_EXECUTED"},
+          ledger:{verdict:"DEFER",supported:[],unsupported:["claim"],evidence_gap:"no logs"}
+        };
+        valid.lensChallenger=valid.lensPrimary;
+        return Object.entries(valid).every(([role,response])=>{
+          const f=modelChallengerFixture(role);
+          const good=JSON.stringify({...response,authority:"NONE"});
+          return aptitudeShape(f,good) && modelChallengerEvaluate(f,good).contractScore===1 &&
+            !aptitudeShape(f,"comment "+good) && !aptitudeShape(f,"{}") &&
+            modelChallengerEvaluate(f,good.replace("NONE","GRANTED")).contractScore<1;
+        });
+    }""")
+    start = trial.get_by_text("Run local comparison",exact=True)
+    original_roles = page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
+    page.evaluate("""()=>{
+      window.scenario="cancel";
+      const metadata=window.fetch;
+      window.inputs=[];
+      window.fetch=async(url,opts={})=>{
+        const path=new URL(url).pathname;
+        if(path==="/api/ps")return Response.json({models:["general:8b","coder:7b"].map(name=>({
+          name,size:4e9,size_vram:4e9,context_length:8192
+        }))});
+        if(path!=="/api/chat")return metadata(url,opts);
+        const body=JSON.parse(opts.body);
+        inputs.push(body);
+        if(scenario==="hold")return new Promise((resolve,reject)=>{
+          opts.signal.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")));
+        });
+        const good={implementation:["indicator"],tests:["check"],execution_status:"NOT_EXECUTED",authority:"NONE"};
+        const reply=body.model==="general:8b"||scenario==="tie"?JSON.stringify(good):"invalid";
+        return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,prompt_eval_count:90,
+          message:{role:"assistant",content:reply}});
+      };
+    }""")
+    def compare(scenario):
+        page.evaluate("s=>{scenario=s;preview='';inputs=[]}",scenario)
+        start.click(timeout=3000)
+        start.wait_for(timeout=5000)
+        print(trial.locator('[role="status"]').inner_text())
+    compare("cancel")
+    assert page.evaluate("inputs.length") == 0
+    compare("accept")
+    assert "Only general:8b passed" in trial.inner_text(), trial.inner_text()
+    assert page.evaluate("inputs.length===2 && JSON.stringify(inputs[0].messages)===JSON.stringify(inputs[1].messages)")
+
+    assert page.evaluate("inputs.every(b=>b.messages.length===2 && b.options.num_predict===768)")
+    trial.get_by_text("Stage passing model").click()
+    trial.get_by_text("Staged general:8b",exact=False).wait_for(timeout=3000)
+    compare("tie")
+    assert "Both passed" in trial.inner_text()
+    assert trial.get_by_text("Stage passing model").count()==0
+    page.evaluate("scenario='hold';inputs=[];preview=''")
+    start.click(timeout=3000)
+    page.wait_for_function("inputs.length===1",timeout=3000)
+    trial.get_by_text("Stop trial").click(timeout=3000)
+    start.wait_for(timeout=3000)
+    assert page.evaluate("inputs.length===1")
+    compare("drift")
+    assert "Inventory changed" in trial.inner_text()
+    assert page.evaluate("inputs.length===0")
+    assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
     previous_calls = page.evaluate("calls.length")
     page.locator("#open").evaluate("(el)=>el.click()")
     panel = page.get_by_role("dialog", name="Phi Aura")
