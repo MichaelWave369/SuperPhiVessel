@@ -3,10 +3,25 @@ import {readFileSync} from "node:fs";
 const source=readFileSync(new URL("./projects.js",import.meta.url),"utf8");
 let raw=null;
 const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}};
-const {readProjects,writeProject}=Function("localStorage","ensembleProfiles",source+
-  "\nreturn {readProjects,writeProject}")(storage,{Music:[]});
+const {readProjects,writeProject,deriveProject,projectLineage}=Function("localStorage","ensembleProfiles",source+
+  "\nreturn {readProjects,writeProject,deriveProject,projectLineage}")(storage,{Music:[]});
 const pair=["a","b"].map(name=>({name,digest:name,role:"utility"}));
 const project={id:"one",title:"Loop",brief:"blue",decisions:"slow",updated:1,profile:"Music",pair,turns:[],unsent:"SECRET"};
+raw=JSON.stringify([project]);
+const legacy=readProjects()[0];
+assert.equal(legacy.kind,"project");
+const snapshot=deriveProject(legacy,"Snapshot","checkpoint",0,"checkpoint",2);
+writeProject(null,snapshot,legacy);
+assert.throws(()=>writeProject(snapshot,{...snapshot,brief:"red"}),/Cannot replace/);
+const branch=deriveProject(snapshot,"Variation","branch",0,"variation",3);
+writeProject(null,branch,snapshot);
+assert.equal(projectLineage(branch,readProjects()),"Loop → Snapshot → Variation");
+assert.throws(()=>deriveProject(snapshot,"Bad","branch",1,"bad",4));
+writeProject(legacy,{...legacy,title:"Renamed"});
+assert.throws(()=>writeProject(null,{...branch,id:"late"},legacy),/Source changed/);
+writeProject(snapshot,null);
+assert.equal(projectLineage(branch,readProjects()),"Source unavailable → Variation");
+raw=null;
 const first=writeProject(null,project)[0];
 assert.ok(!raw.includes("SECRET"));
 writeProject(null,{...project,id:"two",brief:"other"});

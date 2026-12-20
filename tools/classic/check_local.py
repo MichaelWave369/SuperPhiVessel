@@ -281,7 +281,7 @@ with sync_playwright() as pw:
                 live.get_by_text("Export full conversation").click()
             assert len(json.loads(transcript.value.path().read_text())["turns"])==2
             projects=live.locator("#living-projects")
-            projects.locator("summary").click()
+            projects.locator(":scope > summary").click()
             projects.get_by_label("Project name").fill("Loop")
             projects.get_by_label("Project brief").fill("Secret blue garden")
             projects.get_by_label("Project decisions").fill("120 bpm")
@@ -333,7 +333,7 @@ with sync_playwright() as pw:
     tour.get_by_text("Select listed WaveLab tags").click()
     assert "84 trials" in tour.inner_text(),tour.inner_text()
     assert "Monday Local" in tour.inner_text()
-    assert tour.locator("label").count()==15
+    assert tour.locator("label:has(input[type=checkbox])").count()==15
     previous_calls = page.evaluate("calls.length")
     page.locator("#open").evaluate("(el)=>el.click()")
     panel = page.get_by_role("dialog", name="Phi Aura")
@@ -374,17 +374,41 @@ with sync_playwright() as pw:
     assert page.evaluate("readEnsembleMemory().length")==0
     tour.get_by_text("Adaptive Ensemble Composer").click()
     live.locator(":scope > summary").click()
-    projects.locator("summary").click()
+    projects.locator(":scope > summary").click()
     projects.get_by_text("Resume Loop").click(timeout=3000)
     assert live.locator("article").count()==4
     assert projects.get_by_label("Project decisions").input_value()=="120 bpm"
     assert not consent.is_checked() and send.is_disabled()
     page.evaluate("window.confirm=()=>true")
+    fork=projects.locator("#project-fork")
+    fork.locator("summary").click()
+    fork.get_by_label("Version name").fill("Baseline")
+    fork.get_by_text("Save read-only checkpoint").click()
+    projects.get_by_text("Resume Baseline").click()
+    assert projects.get_by_label("Project brief").is_disabled()
+    assert request.is_disabled()
+    fork.locator("summary").click()
+    fork.get_by_label("Version name").fill("Variation")
+    fork.get_by_label("Branch through turn").select_option("2")
+    fork.get_by_text("Create branch").click()
+    assert live.locator("article").count()==2
+    projects.get_by_label("Project decisions").fill("96 bpm")
+    projects.get_by_text("Update project").click()
+    assert "Loop → Baseline → Variation" in projects.inner_text()
+    compare=projects.locator("#project-comparison")
+    compare.locator("summary").click()
+    compare.get_by_label("Left version").select_option(page.evaluate("readProjects().find(p=>p.title==='Baseline').id"))
+    compare.get_by_label("Right version").select_option(page.evaluate("readProjects().find(p=>p.title==='Variation').id"))
+    assert "2 matching opening turns" in compare.inner_text()
+    assert "Decisions · changed" in compare.inner_text()
+    assert "96 bpm" in compare.inner_text() and "120 bpm" in compare.inner_text()
+    assert page.evaluate("readProjects().filter(p=>p.title==='Baseline'||p.title==='Loop').every(p=>p.decisions==='120 bpm'&&p.turns.length===4)")
     projects.get_by_text("Resume Second").click()
     assert not projects.get_by_label("Project brief").input_value()
     assert live.locator("article").count()==0
     projects.get_by_text("Delete Loop").click()
-    assert page.evaluate("readProjects().length===1 && readProjects()[0].title==='Second'")
+    assert page.evaluate("readProjects().length===3 && !readProjects().some(p=>p.title==='Loop')")
+    assert "Source unavailable → Baseline → Variation" in projects.inner_text()
     assert not errors, errors
     print("Local setup passed cancellation, inventory drift, role assignment and provider filtering")
     browser.close()
