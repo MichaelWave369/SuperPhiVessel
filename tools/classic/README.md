@@ -169,5 +169,31 @@ Ratings express one listener’s judgment and never change model routing.
 
 Export the JSON after reveal to keep ratings, model names, digests and fixture
 hashes. Replies remain in the review until cleared or the panel is unmounted.
-Starting another trial or changing selection clears the review. Trial grants
+Starting another creative trial or changing selection clears the review. Trial grants
 can remain in local receipts.
+
+## Phase 2L · Adaptive Ensemble Composer
+
+In **Service → Models → Local aptitude tournament**, select at least two
+approved direct models. Keep the same selection and chambers while running
+the technical tournament and locking the blind creative ratings, in either
+order. Open **Adaptive Ensemble Composer → Preview ensembles**. A preview
+reads local inventory again without sending prompts or changing assignments.
+Changing selection, chambers or endpoint resets both sets of evidence.
+Results live in this panel session only. Refresh the preview after changing
+eligibility or installed models.
+
+| Profile | First chamber and cue | Second chamber and cue |
+| --- | --- | --- |
+| Music | Synthesis / creative collaboration | Translator / conversational timing |
+| Research | Primary lens / independent reasoning | Challenger lens / drift resistance |
+| Coding | Builder / technical competence | Ledger / independent reasoning |
+| Conversation | Utility / emotional intelligence | Synthesis / personality consistency |
+
+Each chamber requires both technical passes, pool approval and Chamber Fitness
+eligibility. All nine ratings must be complete and match the model digest.
+For each seat, normalize its cue to 100 and give it 75% weight, with the overall
+creative rating contributing 25%. These are preference heuristics. The two
+seat scores are averaged across each possible pair with distinct digests.
+The preview shows up to three equally best pairs and the total tie count.
+It does not measure interaction quality, actual workload success or GPU fit.

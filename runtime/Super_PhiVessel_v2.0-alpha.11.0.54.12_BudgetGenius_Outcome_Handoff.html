@@ -11438,7 +11438,7 @@ function blindCards(models,results) {
   }
   return cards;
 }
-function CreativeReview({cards,clear}) {
+function CreativeReview({cards,clear,lock,busy}) {
   const h=React.createElement;
   const [ratings,setRatings]=React.useState({});
   const [revealed,reveal]=React.useState(false);
@@ -11473,8 +11473,64 @@ function CreativeReview({cards,clear}) {
               " "+name+" ("+weight+"%) · "+cue))));
       }))),
     revealed?h("button",{onClick:save},"Export ratings JSON"):
-      h("button",{disabled:!ready,onClick:()=>reveal(true)},"Lock ratings and reveal models"),
-    h("button",{onClick:clear},"Clear creative session"));
+      h("button",{disabled:busy||!ready,onClick:()=>{lock(scores);reveal(true)}},"Lock ratings and reveal models"),
+    h("button",{disabled:busy,onClick:clear},"Clear creative session"));
+}
+
+// Technical results are admission requirements. Human ratings rank eligible pairs.
+const ensembleProfiles={
+  Music:[["synthesis","Creative collaboration"],["translator","Conversational timing"]],
+  Research:[["lensPrimary","Independent reasoning"],["lensChallenger","Drift resistance"]],
+  Coding:[["builder","Technical competence"],["ledger","Independent reasoning"]],
+  Conversation:[["utility","Emotional intelligence"],["synthesis","Personality consistency"]]
+};
+
+function composeEnsembles(entries,technical,ratings) {
+  function candidates([role,cue]) {
+    const chamber=technical.find(t=>t.role===role);
+    if(!chamber) return [];
+    return entries.flatMap(({name,digest})=>{
+      const score=chamber.scores.find(s=>s.model===name);
+      const human=ratings.find(r=>r.model===name && r.digest===digest);
+      if(!digest || !score?.eligible || !score.complete || score.passes!==2 ||
+         !Number.isFinite(human?.total) || human.dimensions.length!==9 ||
+         !human.dimensions.every(d=>d.status==="COMPLETED" && Number.isInteger(d.rating) &&
+           d.rating>=0 && d.rating<=4)) return [];
+      const focus=human.dimensions.find(d=>d.name===cue);
+      if(!focus) return [];
+      return [{name,digest,role,cue,rating:focus.rating,total:human.total,
+        fit:(75*focus.rating+human.total)/4}];
+    });
+  }
+  return Object.entries(ensembleProfiles).map(([profile,seats])=>{
+    const [leads,partners]=seats.map(candidates);
+    let best=-1,count=0;
+    const pairs=[];
+    for(const lead of leads) for(const partner of partners) {
+      if(lead.digest===partner.digest || lead.name===partner.name) continue;
+      const value=(lead.fit+partner.fit)/2;
+      if(value<best) continue;
+      if(value>best) {best=value;count=0;pairs.length=0}
+      count++;
+      if(pairs.length<3) pairs.push([lead,partner]);
+    }
+    const missing=seats.filter((_,i)=>![leads,partners][i].length).map(([role])=>role);
+    return {profile,seats,pairs,count,best:count?best:null,
+      reason:count?"":missing.length?"No qualifying evidence for "+missing.join(", "):
+        "A second qualified model with a different digest is needed."};
+  });
+}
+
+function EnsemblePreview({plans}) {
+  const h=React.createElement;
+  return h("div",{id:"ensemble-preview"},
+    h("p",null,"Snapshot only. Each seat requires 2/2 technical passes and current eligibility. Fit uses 75% focal rating and 25% overall creative score. Both seats count equally. This estimates preference, not tested teamwork."),
+    plans.map(({profile,seats,pairs,count,best,reason})=>h("article",{key:profile,style:{paddingBlock:8}},
+      h("strong",null,profile+" · "+seats.map(s=>s[0]).join(" + ")),
+      h("div",null,reason || best.toFixed(2)+"/100 · "+(count===1?"Suggested pair":count+" tied pairs · showing "+pairs.length)),
+      pairs.map((pair,i)=>h("div",{key:i,style:{borderLeft:"2px solid var(--teal)",paddingLeft:8,marginBlock:6}},
+        pair.map(s=>h("div",{key:s.role},s.role+" → "+s.name+" · "+s.digest.slice(0,12)+
+          " · "+s.cue+" "+s.rating+"/4 · overall "+s.total+"/100")))))));
 }
 
 // The second task tests a specific answer, independent of the first schema exercise.
@@ -11526,6 +11582,9 @@ function LocalTournament({url,models,stage}) {
   const [roles,setRoles]=React.useState(Object.keys(aptitudeQuestions));
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
+  const [ratings,lock]=React.useState(null);
+  const [plans,preview]=React.useState(null);
+  function clearCreative(){setCards(null);lock(null);preview(null)}
   const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
   const active=React.useRef(null);
@@ -11537,7 +11596,7 @@ function LocalTournament({url,models,stage}) {
   const tasks=entries.length*roles.length*2;
   const key=JSON.stringify([base,entries.map(m=>[m.name,m.digest]),roles]);
   React.useEffect(()=>{
-    setCards(null);setReport(null);notify("");setBusy(false);
+    clearCreative();setReport(null);notify("");setBusy(false);
     return ()=>{active.current?.abort();active.current=null};
   },[key]);
 
@@ -11545,13 +11604,15 @@ function LocalTournament({url,models,stage}) {
     const pool=brainApprovedModelsState();
     return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
   }
-  async function run(apply=false,creative=false) {
+  async function run(apply=false,creative=false,compose=false) {
     const tasks=creative?entries.length*creativeScenes.length:entries.length*roles.length*2;
     if(active.current || duplicate || entries.length<2 || !tasks) return;
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    if(!apply) {setReport(null);setCards(null)}
+    preview(null);
+    if(creative) clearCreative();
+    else if(!apply && !compose) setReport(null);
     try {
       notify("Checking selected local models…");
       const inventory=await localFitInventory(base);
@@ -11570,6 +11631,14 @@ function LocalTournament({url,models,stage}) {
         checkCache();
       }
       checkCache();
+      if(compose) {
+        if(!ratings || report?.key!==key) throw Error("Repeat both reviews.");
+        await fresh();
+        const technical=tournamentRanking(entries,roles,report.results,allowed);
+        preview(composeEnsembles(entries,technical,ratings));
+        notify("Ensemble preview refreshed. Settings unchanged.");
+        return;
+      }
       if(apply) {
         const assignments=report.table.filter(r=>r.pick);
         if(!assignments.length || report.key!==key) throw Error("Retest selection.");
@@ -11666,10 +11735,10 @@ function LocalTournament({url,models,stage}) {
     h("details",null,
       h("summary",null,"Personality and creative aptitude"),
       h("p",null,"Uses selected models across three scenes, independent of chambers. "+entries.length*3+
-        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting a run clears review."),
+        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting another creative review clears ratings."),
       h("details",null,h("summary",null,"Preview creative prompts"),creativeScenes.map(([title,prompt])=>h("p",{key:title},title+" · "+prompt))),
       h("button",{disabled:busy||duplicate||entries.length<2,onClick:()=>run(false,true)},"Run blind creative review"),
-      cards && h(CreativeReview,{cards,clear:()=>{setCards(null);notify("")}})),
+      cards && h(CreativeReview,{cards,lock,busy,clear:()=>{clearCreative();notify("")}})),
     h("fieldset",null,h("legend",null,"Chambers"),checks(Object.keys(aptitudeQuestions),roles,setRoles)),
     h("details",null,h("summary",null,"Inspect fixed prompts"),roles.map(role=>h("p",{key:role},
       role+" · "+modelChallengerFixture(role).user+" / "+tournamentFixture(role).user))),
@@ -11677,7 +11746,12 @@ function LocalTournament({url,models,stage}) {
     busy?h("button",{onClick:()=>active.current?.abort()},"Stop tournament"):
       h("button",{disabled:duplicate || entries.length<2 || !tasks,onClick:()=>run()},"Run tournament"),
     h("p",{role:"status"},message),
-    report && report.key===key && h("div",null,
+    h("details",{id:"ensemble-composer"},
+      h("summary",null,"Adaptive Ensemble Composer"),
+      h("p",null,"Run the tournament and lock blind ratings in either order with the same selection. Select all chambers for all four profiles. Preview rechecks local metadata only. No assignments or inference."),
+      h("button",{disabled:busy||!ratings||report?.key!==key,onClick:()=>run(false,false,true)},"Preview ensembles"),
+      plans && h(EnsemblePreview,{plans})),
+    report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
       report.table.map(r=>h("section",{key:r.role,style:{borderTop:"1px solid #567",paddingBlock:6}},
         h("strong",null,r.role+" · "+(r.pick||"No change")+" · "+r.reason),

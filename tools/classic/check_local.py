@@ -92,7 +92,7 @@ with sync_playwright() as pw:
             .find(f=>body.messages.at(-1).content.includes(f.user));
           const obj=Object.fromEntries(f.requiredKeys.map(k=>[k,f.arrayKeys?.includes(k)?["one","two"]:"value"]));
           Object.assign(obj,f.expected);
-          if(body.model==="coder:7b" && f.expected.answer)obj.answer="wrong";
+          if(body.model==="coder:7b" && f.expected.answer && f.role!=="translator")obj.answer="wrong";
           return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,prompt_eval_count:90,
             message:{role:"assistant",content:JSON.stringify(obj)}});
         }
@@ -151,13 +151,16 @@ with sync_playwright() as pw:
         tour.get_by_text("Export measurement JSON").click()
     import json
     report=json.loads(download.value.path().read_text())
-    assert all(r["pick"]=="general:8b" for r in report["roles"]),report["roles"]
+    assert all(r["pick"]==(None if r["role"]=="translator" else "general:8b") for r in report["roles"]),report["roles"]
     assert len(report["results"])==28 and "Return JSON" not in json.dumps(report)
     tour.get_by_text("Review team assignments").click(timeout=3000)
-    tour.get_by_text("Staged 7 roles",exact=False).wait_for(timeout=3000)
+    tour.get_by_text("Staged 6 roles",exact=False).wait_for(timeout=3000)
     assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
     tour.get_by_text("Personality and creative aptitude").click()
     creative = tour.get_by_text("Run blind creative review")
+    tour.get_by_text("Adaptive Ensemble Composer").click()
+    compose=tour.get_by_text("Preview ensembles")
+    assert compose.is_disabled()
     for mode in ["cancel","creative","partial"]:
         page.evaluate("s=>{inputs=[];preview='';scenario=s}",mode)
         creative.click(timeout=3000)
@@ -182,7 +185,23 @@ with sync_playwright() as pw:
         ratings=json.loads(rating_file.value.path().read_text())
         assert "fictional reply" not in json.dumps(ratings)
         assert {s["total"] for s in ratings["scores"]}==({100} if mode=="creative" else {None,100})
+        compose.click(timeout=3000)
+        music=tour.locator("#ensemble-preview article").first
+        music.wait_for(timeout=4000)
+        assert tour.locator("#ensemble-preview article").count()==4
+        if mode=="creative":
+            assert "translator → coder:7b" in music.inner_text(),music.inner_text()
+            assert "synthesis → general:8b" in music.inner_text()
+        else:
+            assert "Suggested pair" not in music.inner_text()
+            page.evaluate("scenario='drift';preview='yes'")
+            compose.click()
+            tour.get_by_text("Tournament stopped",exact=False).wait_for(timeout=4000)
+            assert tour.locator("#ensemble-preview").count()==0
+        assert page.evaluate("inputs.length")==6
+        assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
         tour.get_by_text("Clear creative session").click()
+        assert compose.is_disabled()
         assert tour.locator("blockquote").count()==0
     page.evaluate("scenario='roster'")
     page.get_by_text("SCAN INSTALLED MODELS",exact=True).click(timeout=3000)
