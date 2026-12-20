@@ -242,7 +242,7 @@ function LocalTournament({url,models,stage}) {
     h("button",{disabled:busy,onClick:()=>choose(names)},"Select all local models"),
     h("button",{disabled:busy,onClick:()=>choose([])},"Clear selection"),
     h("div",{style:{maxHeight:175,overflow:"auto"}},names.length?checks(names,selected,choose):"Scan installed models first."),
-    h("details",null,
+    h("details",{id:"creative-test"},
       h("summary",null,"Personality and creative aptitude"),
       h("p",null,"Uses selected models across three scenes, independent of chambers. "+entries.length*3+
         " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting another creative review clears ratings."),
