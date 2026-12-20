@@ -1,8 +1,14 @@
 # Classic offline workstation
 
-From the repository root with Python 3.10+ run `python tools/classic/build.py`. Open **dist/classic/Vessie.html** in a browser. The build uses only local files and the Python standard library. Keep the generated file separate from the canonical HTML and hosted releases.
+Open the existing **[Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html](../../runtime/Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html)** directly. No build or companion files are needed. From the repository root, `python tools/classic/build.py` verifies the embedded modules and prints the same canonical path.
 
-The builder verifies the runtime against the manifest and embeds the pinned React and ReactDOM 18.2.0 production UMD files from [cdnjs](https://github.com/cdnjs/cdnjs/tree/master/ajax/libs/react/18.2.0/umd) and [ReactDOM on cdnjs](https://github.com/cdnjs/cdnjs/tree/master/ajax/libs/react-dom/18.2.0/umd). See vendor/LICENSE. Offline text uses fallback fonts. A local file has separate browser storage from Netlify. Back up sessions before moving files. This enables offline startup only. Providers, bridges and research still require their own services and permissions.
+### Local model setup
+
+Start Ollama on this computer. Open **Service → Models → Auto-Configure Local Fabric**. Use a loopback endpoint such as `http://127.0.0.1:11434`. Review the seven roles before accepting. Acceptance immediately replaces role assignments and the approved AUTO routing pool with the selected models. The active executor and execution policy stay unchanged. If necessary choose Ollama as your executor separately. Cancellation leaves assignments alone.
+
+The scan reads tags, model details and residency. GPU policy, capabilities, model heuristics and Chamber Fitness exclusions guide the choices. Pass counts are historical and keyed by name and role contract. No inference benchmarks run. Missing capability data, remote entries and models without a digest are excluded. A second tag check rejects changed candidates. Browser restrictions on file origins or local network access can prevent the scan. Use a trusted local origin if needed and keep the service private. Run `python tools/classic/check_local.py` with the same Playwright setup below for a fixture-based regression.
+
+The runtime embeds the pinned React and ReactDOM 18.2.0 production UMD files from [cdnjs](https://github.com/cdnjs/cdnjs/tree/master/ajax/libs/react/18.2.0/umd) and [ReactDOM on cdnjs](https://github.com/cdnjs/cdnjs/tree/master/ajax/libs/react-dom/18.2.0/umd). See vendor/LICENSE. Offline text uses fallback fonts. A local file has separate browser storage from Netlify. Back up sessions before moving files. This enables offline startup only. Providers, bridges and research still require their own services and permissions.
 
 ## Regression check
 
@@ -18,14 +24,14 @@ Set CHROMIUM to use an existing Chromium executable. The check builds a fresh fi
 
 ## Φ Aura · Phase 2
 
-Open the generated file and select **Φ Aura** at the lower left. Close or press Escape to return. Each ring represents one Classic family. Each point selects a system. The selector offers the same navigation by keyboard. Catalog status is a declaration. Refresh takes a new local System Map snapshot. The center pulses for Classic events while open unless reduced motion is preferred. Only a count is used.
+Open the standalone file and select **Φ Aura** at the lower left. Close or press Escape to return. Each ring represents one Classic family. Each point selects a system. The selector offers the same navigation by keyboard. Catalog status is a declaration. Refresh takes a new local System Map snapshot. The center pulses for Classic events while open unless reduced motion is preferred. Only a count is used.
 
 - Garden groups seven existing instruments for inspection. No pipeline is executed.
 - Workforce lists the twelve mission roles from PhiMadaPrime. Shift grouping is for display. No staffing or worker availability is inferred.
 - PhiStream reads one selected hardware V1 JSON file locally. It shows historical available memory percentages and capture time. Switching tabs or closing discards the display unless you explicitly send the readings to CFD for that visit. The reader is adapted from PhiMadaPrime src/phistream.mjs and the role names come from src/mission.mjs at c1fac41bdc6a3813e4da1bd86f7a0b3b1b92aef8.
 - XI Office is a proposed directory. It has no endpoints, credentials, enrollment or dispatch. The secondary PC entry is intentionally generic.
 
-The panel belongs to the generated offline file only. The canonical HTML, external services and hosted interfaces remain separate. Run the regression check above to exercise all five tabs, a synthetic event, snapshot rejection, mobile width and dismissal.
+The panel is embedded in the original runtime HTML. Hosted deployments are independent. Run the regression check above to exercise the tabs, a synthetic event, snapshot rejection, mobile width and dismissal.
 
 ## Φ Aura → CFD Field · Phase 2B
 
@@ -41,7 +47,7 @@ The original CFD application and WebGL fullscreen experience are unchanged. Phas
 
 ## Phase 2C · Musical field
 
-Open the generated offline Classic file. Enable Classic SFX in normal mode with an audible theme, ambient level and master volume. In **Φ Aura → CFD Field**, select **Simulated · CFD demo**, then **Music on**. If reduced motion starts the field paused, choose Resume first. Music starts off on every visit. The instrument reads Classic settings without changing them.
+Open the standalone Classic file. Enable Classic SFX in normal mode with an audible theme, ambient level and master volume. In **Φ Aura → CFD Field**, select **Simulated · CFD demo**, then **Music on**. If reduced motion starts the field paused, choose Resume first. Music starts off on every visit. The instrument reads Classic settings without changing them.
 
 The demo advances the four example signals on quarter notes at 120 BPM. A 72-sixteenth-note cycle takes nine seconds. Fibonacci residues modulo nine repeat every 24 steps. Each group of 24 shifts the melody by three scale positions. Signal intensity offsets the pitch within a D minor pentatonic collection and shapes the gain. These are artistic mappings.
 
@@ -63,7 +69,7 @@ A 72-step cycle carries four seventh chords lasting 4, 4, 4 and 6 beats. The dem
 
 ## Phase 2E · Wyld Station
 
-Open **Φ Aura → CFD Field → Seed garden** in the generated offline file. A checkpoint restores the recipe for the score, palette and dot layout, along with geometry and zoom. Playback starts over with music off. Live signals, exact animation frames, the ring overlay, audio and operator information are excluded.
+Open **Φ Aura → CFD Field → Seed garden** in the standalone file. A checkpoint restores the recipe for the score, palette and dot layout, along with geometry and zoom. Playback starts over with music off. Live signals, exact animation frames, the ring overlay, audio and operator information are excluded.
 
 1. Choose **+1** and **Checkpoint** to save seed 1.
 2. **Mutate & save** cycles the last digit (1 → 2 → 3 → 1). This creates seed 2 and retains seed 1.

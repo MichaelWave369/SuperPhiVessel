@@ -1,4 +1,4 @@
-"""Build an offline derivative, leaving the canonical artifact intact."""
+"""Verify the standalone Classic runtime, including its inline field modules."""
 import hashlib
 import json
 import re
@@ -22,18 +22,9 @@ def verified(path, digest):
 def build():
     runtime = json.loads((ROOT / "runtime/MANIFEST.json").read_bytes())["runtime"]
     html = verified(ROOT / runtime["path"], runtime["sha256"])
-    license_text = (HERE / "vendor/LICENSE").read_text(encoding="utf-8")
     for name, digest in HASHES.items():
-        js = verified(HERE / "vendor" / (name + ".js"), digest)
-        url = f"https://cdnjs.cloudflare.com/ajax/libs/{name}/18.2.0/umd/{name}.production.min.js"
-        pattern = '<script src="' + re.escape(url) + '"[^>]*></script>'
-        tag = f"<script>/*{license_text}*/\n{js}\n</script>"
-        html, count = re.subn(pattern, lambda _: tag, html)
-        if count != 1:
-            raise ValueError(f"Unexpected script layout for {name}")
-    html, count = re.subn(r'<link href="https://fonts\.googleapis\.com/[^"]+" rel="stylesheet">', "", html)
-    if count != 1:
-        raise ValueError("Check font dependencies before rebuilding")
+        if verified(HERE / "vendor" / (name + ".js"), digest) not in html:
+            raise ValueError("Missing bundled React dependency")
     panel = (HERE / "aura.html").read_text(encoding="utf-8")
     reader = (HERE / "stream.js").read_text(encoding="utf-8")
     if html.count("</body>") < 1 or panel.count("/* STREAM */") != 1:
@@ -57,12 +48,10 @@ def build():
     if panel.count("/* CFD */") != 1:
         raise ValueError("Missing CFD insertion point")
     panel = panel.replace("/* CFD */", "\n".join(sources))
-    before, end, after = html.rpartition("</body>")
-    html = before + panel.replace("/* STREAM */", reader) + end + after
-    out = ROOT / "dist" / "classic" / "Vessie.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(html.encode("utf-8"))
-    return out
+    expected = panel.replace("/* STREAM */", reader)
+    if html.count(expected) != 1:
+        raise ValueError("Inline Aura modules differ from tools/classic")
+    return ROOT / runtime["path"]
 
 
 if __name__ == "__main__":

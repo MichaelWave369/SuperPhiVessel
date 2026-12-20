@@ -67,6 +67,11 @@ function fixture(){
 test("adapter pinned to exact canonical repo artifact declarations", () => {
   const manifest=JSON.parse(readFileSync(new URL("../runtime/MANIFEST.json",import.meta.url),"utf8"));
   const source=readFileSync(new URL("../"+manifest.runtime.path,import.meta.url),"utf8");
+  const bytes=Buffer.from(source,"utf8");
+  const blob=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+  assert.equal(blob,AUDITED_BLOB,"Canonical HTML differs from audited Git blob");
+  assert.equal(bytes.length,manifest.runtime.size_bytes);
+  assert.equal(sha(source),manifest.runtime.sha256);
   assert.equal(manifest.runtime.git_blob_sha1,AUDITED_BLOB);
   assert.equal(manifest.runtime.version,"v"+AUDITED_RUNTIME);
   for(const code of [

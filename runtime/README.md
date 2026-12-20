@@ -10,7 +10,7 @@ Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html
 
 Version: **v2.0-alpha.11.0.54.12 — BudgetGenius Canonical Outcome Handoff**
 
-[Build and test Classic offline](../tools/classic/README.md).
+Open the HTML above directly for Φ Aura, the Garden and Service → Models → Auto-Configure Local Fabric. [Test Classic offline](../tools/classic/README.md).
 
 Integrity metadata is recorded in [MANIFEST.json](MANIFEST.json). High-level runtime status is documented in [../docs/RUNTIME_STATUS.md](../docs/RUNTIME_STATUS.md), and the locked clean-start requirement is documented in [../docs/BLANK_STATE.md](../docs/BLANK_STATE.md).
 
