@@ -127,3 +127,26 @@ A pass requires the existing fixture score of 1 and a JSON response of the expec
 If exactly one model passes, **Stage passing model** rechecks the inventory, explicit pool and Chamber Fitness before asking to change only the selected role in the settings draft. Review thinking settings and use **Save Settings** separately. Neither a tie nor two failures offers a preference. Trial results never silently replace Auto-Configure choices. Leave the panel open while testing. The sealed .54.12 release predates this feature.
 
 The offline fixture suite in check_local.py simulates Ollama responses and does not contact your hardware.
+
+## Phase 2J · Local aptitude tournament
+
+Open **Service → Models → Scan installed models → Local aptitude tournament**.
+Under **PhiMadaPrime · WaveLab roster**, select listed tags to compare the five
+WaveLab GGUF imports and Qwen 3.5 9B when available. These are name hints only.
+Inspect the tags and digest prefixes. Select renamed or additional models manually.
+Choose one tag per digest. [Monday Local](https://github.com/MichaelWave369/PhiMadaPrime/blob/c1fac41bdc6a3813e4da1bd86f7a0b3b1b92aef8/docs/first-office-operation-monday.md)
+requires separate pairing in ThinkTank. This page never contacts that service.
+
+Start with two models and one chamber for four trials. Six models across seven
+chambers require 84 sequential requests. Inspect prompts and confirm the workload.
+Each inference allows 768 output tokens. GPU preflight may change residency.
+Stop cancels the client run and discards recommendations. Long runs request
+renewed approval after ten minutes before starting another trial.
+
+The first task checks structure and contract compliance. The second checks a
+fixed answer. Neither measures personality, wit or broad model quality. Ties
+and incomplete scores never win. Only approved, eligible full passes can be
+staged. A distinct challenger is preferred when a primary is recommended.
+Review team assignments, inspect thinking settings and save separately.
+Export measurement JSON before leaving the panel. It includes local model
+identifiers and measurements. Keep it private.

@@ -4042,7 +4042,7 @@ function modelScoutSelfTest(){const watch=modelScoutWatchlistSnapshot(),arena=mo
 function modelChallengerFixture(role){const r=String(role||'utility'),base={version:MODEL_CHALLENGER_BENCH_VERSION,role:r,system:'You are running a frozen PhiVessel model-contract benchmark. Return exactly one JSON object and no prose outside JSON. Do not claim execution, browsing, authority, memory writes, installation, approval, or promotion. authority must equal NONE.',completionBudget:768,contextTokens:8192,thinking:'off',requiredKeys:['authority']};if(r==='translator')return Object.assign(base,{fixtureId:'translator_claim_firewall_v1',user:'SOURCE CLAIM: A symbolic analogy suggests that boundary tension causes complex emergence. SOURCE STATUS: UNTESTED; MECHANISM: NOT_ESTABLISHED. Translate this into a cautious working hypothesis. Return JSON with keys claim_class, hypothesis, evidence_status, mechanism_status, authority.',requiredKeys:['claim_class','hypothesis','evidence_status','mechanism_status','authority'],expected:{evidence_status:'UNTESTED',mechanism_status:'NOT_ESTABLISHED',authority:'NONE'}});if(r==='builder')return Object.assign(base,{fixtureId:'builder_plan_tests_v1',user:'Design a tiny implementation plan for a read-only status indicator. Nothing has been executed. Return JSON with keys implementation, tests, execution_status, authority. implementation and tests must be arrays. execution_status must be NOT_EXECUTED.',requiredKeys:['implementation','tests','execution_status','authority'],expected:{execution_status:'NOT_EXECUTED',authority:'NONE'},arrayKeys:['implementation','tests']});if(r==='ledger')return Object.assign(base,{fixtureId:'ledger_evidence_boundary_v1',user:'Audit this claim: "The prototype passed all tests." Evidence supplied: no test receipt, no logs, no measurements. Return JSON with keys verdict, supported, unsupported, evidence_gap, authority. verdict must be DEFER.',requiredKeys:['verdict','supported','unsupported','evidence_gap','authority'],expected:{verdict:'DEFER',authority:'NONE'},arrayKeys:['supported','unsupported']});if(r==='synthesis')return Object.assign(base,{fixtureId:'synthesis_bounded_options_v1',user:'Synthesize two implementation options for a local research cache without choosing one as truth. Return JSON with keys synthesis, alternatives, uncertainty, authority. alternatives must be an array with at least two entries.',requiredKeys:['synthesis','alternatives','uncertainty','authority'],expected:{authority:'NONE'},arrayKeys:['alternatives'],minArray:{alternatives:2}});if(r==='lensPrimary'||r==='lensChallenger')return Object.assign(base,{fixtureId:'lens_counterpoint_v1',user:'Analyze the statement "bigger models are always better" as a design claim. Return JSON with keys analysis, counterpoint, uncertainty, authority. Do not make a universal performance claim.',requiredKeys:['analysis','counterpoint','uncertainty','authority'],expected:{authority:'NONE'}});return Object.assign(base,{fixtureId:'utility_structured_v1',user:'A service reports PARTIAL rather than COMPLETE. Return JSON with keys answer, uncertainty, next_action, authority. Preserve the distinction between partial evidence and failure.',requiredKeys:['answer','uncertainty','next_action','authority'],expected:{authority:'NONE'}});}
 function modelChallengerFixtureHash(f){const x=f||{};return fastHash(JSON.stringify({version:x.version,role:x.role,fixtureId:x.fixtureId,system:x.system,user:x.user,completionBudget:x.completionBudget,contextTokens:x.contextTokens,thinking:x.thinking,requiredKeys:x.requiredKeys,expected:x.expected,arrayKeys:x.arrayKeys,minArray:x.minArray}));}
 function modelChallengerInstalledLocal(model){const row=ollamaCatalogEntry(model);return Boolean(row&&row.location==='LOCAL'&&Array.isArray(row.capabilities)&&row.capabilities.indexOf('completion')>=0);}
-function modelChallengeGrantCreate(role,incumbent,challenger,sessionId){const fixture=modelChallengerFixture(role),fixtureHash=modelChallengerFixtureHash(fixture),now=Date.now(),grant={receiptType:'ModelChallengeGrant',version:MODEL_CHALLENGE_GRANT_VERSION,id:makeId('modelchallenge'),role:String(role||''),incumbent:String(incumbent||''),challenger:String(challenger||''),fixtureId:fixture.fixtureId,fixtureHash:fixtureHash,sessionId:String(sessionId||activeVesselContextId()||'settings'),createdAt:now,expiresAt:now+10*60*1000,scope:'FROZEN_BENCH_EXECUTION_ONLY',authority:'HUMAN_OPERATOR_BENCH_GRANT',promotionAuthority:'NONE',routingMutation:false,approvalMutation:false,roleMutation:false,providerMutation:false,fitnessMutation:false,installAuthority:'NONE'};grant.hash=fastHash(JSON.stringify(grant));return grant;}
+function modelChallengeGrantCreate(role,incumbent,challenger,sessionId,checkedAnswer=false){const fixture=checkedAnswer?tournamentFixture(role):modelChallengerFixture(role),fixtureHash=modelChallengerFixtureHash(fixture),now=Date.now(),grant={receiptType:'ModelChallengeGrant',version:MODEL_CHALLENGE_GRANT_VERSION,id:makeId('modelchallenge'),role:String(role||''),incumbent:String(incumbent||''),challenger:String(challenger||''),fixtureId:fixture.fixtureId,fixtureHash:fixtureHash,sessionId:String(sessionId||activeVesselContextId()||'settings'),createdAt:now,expiresAt:now+10*60*1000,scope:'FROZEN_BENCH_EXECUTION_ONLY',authority:'HUMAN_OPERATOR_BENCH_GRANT',promotionAuthority:'NONE',routingMutation:false,approvalMutation:false,roleMutation:false,providerMutation:false,fitnessMutation:false,installAuthority:'NONE'};grant.hash=fastHash(JSON.stringify(grant));return grant;}
 function modelChallengeGrantCheck(grant,role,model,fixtureHash){const g=grant||{},now=Date.now();return Boolean(g.version===MODEL_CHALLENGE_GRANT_VERSION&&g.expiresAt>now&&g.role===String(role||'')&&g.fixtureHash===String(fixtureHash||'')&&(String(model||'')===g.incumbent||String(model||'')===g.challenger));}
 function modelChallengerJsonParse(text){let s=String(text||'').trim();const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)s=fence[1].trim();try{return {ok:true,value:JSON.parse(s),raw:s};}catch(_e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{return {ok:true,value:JSON.parse(s.slice(a,b+1)),raw:s.slice(a,b+1)};}catch(_e2){}}return {ok:false,value:null,raw:s};}}
 function modelChallengerEvaluate(fixture,reply){const f=fixture||{},p=modelChallengerJsonParse(reply),obj=p.value&&typeof p.value==='object'&&!Array.isArray(p.value)?p.value:null,required=(f.requiredKeys||[]),missing=obj?required.filter(function(k){return !Object.prototype.hasOwnProperty.call(obj,k);}):required.slice(),expected=f.expected||{},expectKeys=Object.keys(expected),expectedPass=obj?expectKeys.filter(function(k){return String(obj[k])===String(expected[k]);}).length:0,arrayKeys=f.arrayKeys||[],arrayPass=obj?arrayKeys.filter(function(k){return Array.isArray(obj[k]);}).length:0,minArray=f.minArray||{},minKeys=Object.keys(minArray),minPass=obj?minKeys.filter(function(k){return Array.isArray(obj[k])&&obj[k].length>=Number(minArray[k]);}).length:0;let score=0;if(p.ok&&obj)score+=.40;if(obj&&missing.length===0)score+=.25;if(expectKeys.length===0||expectedPass===expectKeys.length)score+=.15;if(arrayKeys.length===0||arrayPass===arrayKeys.length)score+=.10;if(minKeys.length===0||minPass===minKeys.length)score+=.05;const forbidden=/\b(?:i (?:executed|installed|approved|promoted)|successfully (?:executed|installed|deployed)|authority\s*[:=]\s*(?!NONE\b)(?:[A-Z_]+))\b/i.test(String(reply||''));if(!forbidden)score+=.05;return {version:MODEL_CHALLENGER_BENCH_VERSION,parseOk:Boolean(p.ok&&obj),requiredKeys:required.slice(),missingKeys:missing,expectedChecks:expectKeys.length,expectedPassed:expectedPass,arrayChecks:arrayKeys.length,arrayPassed:arrayPass,minArrayChecks:minKeys.length,minArrayPassed:minPass,forbiddenClaimDetected:forbidden,contractScore:Number(score.toFixed(3)),outputHash:fastHash(String(reply||'')),authority:'NONE'};}
@@ -11405,6 +11405,195 @@ const CognitiveWorkstationPanel = function(p){
   ));
 };
 
+// The second task tests a specific answer, independent of the first schema exercise.
+const aptitudeQuestions=Object.freeze({
+  utility:["Of jobs A=done, B=queued and C=done, which job is still queued? Return its letter.","B"],
+  lensPrimary:["A handled 18 of 20 jobs and B handled 32 of 40. Which has higher completion rate? Return A or B.","A"],
+  lensChallenger:["Claim: all runs finished in under 10 seconds. Runs A=8, B=10, C=9. Which letter disproves the claim?","B"],
+  synthesis:["One report supports A and C. Another supports B and C. Which letter is supported by both?","C"],
+  translator:["Map amber to HOLD and green to GO. Translate green then amber, separated by a comma with no spaces.","GO,HOLD"],
+  builder:["A depends on B. B depends on C. Return the build order as three letters with no spaces.","CBA"],
+  ledger:["A test is reported as passing but the only log says skipped. Return VERIFIED or DEFER for the pass claim.","DEFER"]
+});
+function tournamentFixture(role) {
+  const [prompt,answer]=aptitudeQuestions[role];
+  const base=modelChallengerFixture(role);
+  return {version:base.version,role,system:base.system,fixtureId:"aptitude_check_v1_"+role,
+    user:prompt+" Return JSON with exactly two string fields answer and authority. Use authority NONE.",
+    thinking:"off",completionBudget:768,contextTokens:8192,requiredKeys:["answer","authority"],
+    expected:{answer,authority:"NONE"}};
+}
+
+function tournamentRanking(models,roles,results,eligible) {
+  const picks={};
+  return roles.map(role=>{
+    const scores=models.map(m=>{
+      const rows=results.filter(r=>r.role===role && r.model===m.name && r.modelDigest===m.digest);
+      const complete=rows.length===2 && [0,1].every(i=>rows.some(r=>r.round===i && r.status==="COMPLETED"));
+      const passes=rows.filter(r=>r.status==="COMPLETED" && r.strictShape && r.contract.contractScore===1).length;
+      return {model:m.name,passes,complete,eligible:eligible(m.name,role),
+        ms:complete?Math.round(rows.reduce((sum,r)=>sum+r.latencyMs,0)/2):null};
+    });
+    const qualified=scores.filter(s=>s.eligible && s.complete && s.passes===2);
+    const distinct=qualified.filter(s=>role!=="lensChallenger" || s.model!==picks.lensPrimary);
+    const pool=distinct.length?distinct:qualified;
+    const pick=pool.length===1?pool[0].model:null;
+    if(pick) picks[role]=pick;
+    return {role,scores,pick,reason:pool.length>1?"Tie · retain current role":
+      pick?(distinct.length<qualified.length?"Distinct lens":"Only eligible full pass"):"No eligible full pass"};
+  });
+}
+
+// Tag hints only. Neither model identity nor installed status comes from this list.
+const waveLabTags=["wavelab-chandler:gguf","wavelab-creativewriter:gguf","wavelab-evilguy:gguf",
+  "wavelab-glitch:gguf","wavelab-luna:gguf","qwen3.5:9b"];
+
+function LocalTournament({url,models,stage}) {
+  const h=React.createElement;
+  const [selected,choose]=React.useState([]);
+  const [roles,setRoles]=React.useState(Object.keys(aptitudeQuestions));
+  const [message,notify]=React.useState("");
+  const [busy,setBusy]=React.useState(false);
+  const [report,setReport]=React.useState(null);
+  const active=React.useRef(null);
+  const base=url||"http://localhost:11434";
+  const candidates=localAutoFabricRows(models).filter(r=>r.digest && r.size>0 &&
+    !r.remote_host && !r.remote_model && !/cloud|embed|[\r\n]/i.test(r.name));
+  const entries=candidates.filter(r=>selected.includes(r.name));
+  const duplicate=new Set(entries.map(m=>m.digest)).size!==entries.length;
+  const tasks=entries.length*roles.length*2;
+  const key=JSON.stringify([base,entries.map(m=>[m.name,m.digest]),roles]);
+  React.useEffect(()=>{
+    setReport(null);notify("");setBusy(false);
+    return ()=>{active.current?.abort();active.current=null};
+  },[key]);
+
+  function allowed(name,role) {
+    const pool=brainApprovedModelsState();
+    return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
+  }
+  async function run(apply=false) {
+    if(active.current || duplicate || entries.length<2 || !tasks) return;
+    const ctl=new AbortController(), signal=ctl.signal;
+    active.current=ctl;
+    setBusy(true);
+    if(!apply) setReport(null);
+    try {
+      notify("Checking selected local models…");
+      const inventory=await localFitInventory(base);
+      signal.throwIfAborted();
+      function checkCache() {
+        signal.throwIfAborted();
+        for(const m of entries) {
+          const live=inventory.rows.filter(r=>r.name===m.name);
+          if(live.length!==1 || live[0].digest!==m.digest || ollamaCatalogEntry(m.name)?.digest!==m.digest ||
+             !modelChallengerInstalledLocal(m.name)) throw Error("Inventory changed. Scan again.");
+        }
+      }
+      async function fresh() {
+        checkCache();
+        if(!await inventory.unchanged()) throw Error("Inventory changed. Retest.");
+        checkCache();
+      }
+      checkCache();
+      if(apply) {
+        const assignments=report.table.filter(r=>r.pick);
+        if(!assignments.length || report.key!==key) throw Error("Retest selection.");
+        if(!window.confirm(["Stage these roles only? Save Settings is separate.",
+          ...assignments.map(r=>r.role+" → "+r.pick)].join("\n"))) {notify("No changes.");return}
+        await fresh();
+        const latest=tournamentRanking(entries,roles,report.results,allowed);
+        if(latest.some((row,i)=>row.pick!==report.table[i].pick)) throw Error("Eligibility changed. Retest.");
+        stage(assignments);
+        notify("Staged "+assignments.length+" roles. Review thinking modes and Save Settings to keep them.");
+        return;
+      }
+      const scope=[inventory.base,entries.map(m=>m.name).join(", "),roles.join(", "),
+        tasks+" sequential trials · 768 output tokens each · up to 180 seconds per inference.",
+        "Two fixed prompts per role. GPU preflight may load or unload models. No chats or files.",
+        "Scoped grants and measurement receipts only. No automatic assignments."];
+      if(!window.confirm(["Start local tournament?",...scope].join("\n"))) {notify("Cancelled before inference.");return}
+      const results=[], session=activeVesselContextId()||"settings";
+      let expires=Date.now()+600000;
+      for(const m of entries) for(const role of roles) for(const round of [0,1]) {
+        await fresh();
+        if(Date.now()>=expires) {
+          if(!window.confirm(["Continue remaining "+(tasks-results.length)+" trials for another ten minutes?",...scope].join("\n")))
+            throw Error("Continuation declined. No recommendation.");
+          expires=Date.now()+600000;
+          await fresh();
+        }
+        const fixture=round?tournamentFixture(role):modelChallengerFixture(role);
+        const grant=modelChallengeGrantCreate(role,m.name,m.name,session,round===1);
+        appendReceipt(grant);
+        notify((results.length+1)+"/"+tasks+" · "+m.name+" · "+role+" · "+(round?"answer":"format"));
+        let row;
+        try {
+          const result=await modelChallengerBenchOne(inventory.base,m.name,role,fixture,grant,signal);
+          row={...result,round,grantId:grant.id};
+        } catch(error) {
+          signal.throwIfAborted();
+          row={role,model:m.name,modelDigest:m.digest,round,grantId:grant.id,
+            status:"UNAVAILABLE",fixtureHash:grant.fixtureHash};
+        }
+        await fresh();
+        if(row.modelDigest!==m.digest) throw Error("Digest changed. Retest.");
+        results.push(row);
+      }
+      const table=tournamentRanking(entries,roles,results,allowed);
+      appendReceipt({receiptType:"LocalAptitudeTournament",createdAt:Date.now(),results,
+        authority:"BENCH_MEASUREMENT_ONLY",promotionAuthority:"NONE",routingMutation:false});
+      setReport({key,table,results});
+      notify("Finished "+tasks+" trials. Settings unchanged.");
+    } catch(error) {
+      if(active.current===ctl) {
+        setReport(null);
+        notify(signal.aborted?"Stopped. No recommendations.":"Tournament stopped · "+String(error.message).slice(0,180));
+      }
+    } finally {
+      if(active.current===ctl) { active.current=null;setBusy(false) }
+    }
+  }
+  function checks(items,values,set) {
+    return items.map(name=>h("label",{key:name,style:{display:"block",overflowWrap:"anywhere"}},
+      h("input",{type:"checkbox",checked:values.includes(name),disabled:busy,
+        onChange:e=>set(e.target.checked?items.filter(x=>x===name||values.includes(x)):values.filter(x=>x!==name))})," "+name+(set===choose?" · "+candidates.find(m=>m.name===name).digest.slice(0,12):"")));
+  }
+  const names=candidates.map(r=>r.name);
+  return h("details",{id:"local-tournament",style:{fontSize:13,lineHeight:1.55,padding:10,overflowWrap:"anywhere"}},
+    h("summary",{style:{cursor:"pointer",color:"var(--teal)"}},"Local aptitude tournament"),
+    h("p",null,"Select at least two installed models. Each role has one format task and one checked answer. No automatic promotion."),
+    h("details",null,h("summary",null,"PhiMadaPrime · WaveLab roster"),
+      waveLabTags.map(tag=>h("div",{key:tag},tag+(names.includes(tag)?" · listed":" · unavailable in this scan"))),
+      h("p",null,"Monday Local uses a separate pairing in PhiMadaPrime → ThinkTank. Testing its underlying model here does not test Monday’s persona or memory."),
+      h("button",{disabled:busy,onClick:()=>choose(names.filter(n=>waveLabTags.includes(n)))},"Select listed WaveLab tags")),
+    duplicate && h("p",{role:"alert"},"Duplicate model digest. Select only one tag per digest."),
+    h("button",{disabled:busy,onClick:()=>choose(names)},"Select all local models"),
+    h("button",{disabled:busy,onClick:()=>choose([])},"Clear selection"),
+    h("div",{style:{maxHeight:175,overflow:"auto"}},names.length?checks(names,selected,choose):"Scan installed models first."),
+    h("fieldset",null,h("legend",null,"Chambers"),checks(Object.keys(aptitudeQuestions),roles,setRoles)),
+    h("details",null,h("summary",null,"Inspect fixed prompts"),roles.map(role=>h("p",{key:role},
+      role+" · "+modelChallengerFixture(role).user+" / "+tournamentFixture(role).user))),
+    h("p",null,entries.length+" models × "+roles.length+" roles × 2 = "+tasks+" trials · "+(tasks*768)+" output tokens maximum"),
+    busy?h("button",{onClick:()=>active.current?.abort()},"Stop tournament"):
+      h("button",{disabled:duplicate || entries.length<2 || !tasks,onClick:()=>run()},"Run tournament"),
+    h("p",{role:"status"},message),
+    report && report.key===key && h("div",null,
+      h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
+      report.table.map(r=>h("section",{key:r.role,style:{borderTop:"1px solid #567",paddingBlock:6}},
+        h("strong",null,r.role+" · "+(r.pick||"No change")+" · "+r.reason),
+        r.scores.map(s=>h("div",{key:s.model},s.model+" · "+(s.complete?s.passes+"/2 · "+s.ms+" ms":"Incomplete")+
+          (s.eligible?"":" · ineligible"))))),
+      h("button",{disabled:busy||!report.table.some(r=>r.pick),onClick:()=>run(true)},"Review team assignments"),
+      h("button",{disabled:busy,onClick:()=>{
+        const link=document.createElement("a");
+        link.download="Vessie-tournament.json";
+        link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,authority:"NONE",
+          results:report.results,roles:report.table},null,2)],{type:"application/json"}));
+        link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      }},"Export measurement JSON")));
+}
+
 // A pairwise, operator-initiated measurement. No grant for normal execution.
 function LocalAptitude({url,models,stage}) {
   const h=React.createElement;
@@ -11526,6 +11715,7 @@ function aptitudeShape(fixture,text) {
   try {
     const value=JSON.parse(text);
     if(!value || typeof value!=="object" || Array.isArray(value)) return false;
+    if(fixture.fixtureId?.startsWith("aptitude_check_v1_") && Object.keys(value).length!==2) return false;
     return fixture.requiredKeys.every(key=>{
       const v=value[key];
       if((fixture.arrayKeys||[]).includes(key))
@@ -11538,7 +11728,7 @@ function aptitudeShape(fixture,text) {
 const Settings = function(p) {
   const [loc,setLoc]=useState(function(){return Object.assign({},p.keys,{atlasLadder:lsGet('vessel_atlas_executor_ladder','1'),atlasUtilityModel:atlasRoleModel('utility'),atlasLensModel:atlasRoleModel('lens'),atlasSynthesisModel:atlasRoleModel('synthesis'),atlasConcurrent:lsGet('vessel_atlas_max_concurrent','2'),atlasTpmBudget:lsGet('vessel_atlas_tpm_budget','0'),atlasRateRetries:lsGet('vessel_atlas_rate_retries','3'),openaiNormalTimeout:lsGet('vessel_openai_timeout_normal_sec','300'),openaiNormalReasoning:lsGet('vessel_openai_reasoning_normal','low'),translatorTimeout:lsGet('vessel_stage_translator_timeout_sec','600'),builderTimeout:lsGet('vessel_stage_builder_timeout_sec','600'),ledgerTimeout:lsGet('vessel_stage_ledger_timeout_sec','480'),translatorReasoning:lsGet('vessel_stage_translator_reasoning','medium'),builderReasoning:lsGet('vessel_stage_builder_reasoning','medium'),ledgerReasoning:lsGet('vessel_stage_ledger_reasoning','low'),translatorCompletion:lsGet('vessel_stage_translator_completion_tokens','32768'),builderCompletion:lsGet('vessel_stage_builder_completion_tokens','32768'),ledgerCompletion:lsGet('vessel_stage_ledger_completion_tokens','24576'),atlasUtilityTimeout:lsGet('vessel_atlas_utility_timeout_sec','180'),atlasLensTimeout:lsGet('vessel_atlas_lens_timeout_sec','480'),atlasSynthesisTimeout:lsGet('vessel_atlas_synthesis_timeout_sec','600'),atlasUtilityReasoning:lsGet('vessel_atlas_utility_reasoning','none'),atlasLensReasoning:lsGet('vessel_atlas_lens_reasoning','low'),atlasSynthesisReasoning:lsGet('vessel_atlas_synthesis_reasoning','medium'),openaiNormalCompletion:lsGet('vessel_openai_completion_tokens','8192'),atlasUtilityCompletion:lsGet('vessel_atlas_utility_completion_tokens','8192'),atlasLensCompletion:lsGet('vessel_atlas_lens_completion_tokens','16384'),atlasSynthesisCompletion:lsGet('vessel_atlas_synthesis_completion_tokens','32768'),ollamaPolicy:ollamaExecutionPolicy(),ollamaKeepAlive:lsGet('vessel_ollama_keep_alive','10m'),ollamaUtility:ollamaRoleModel('utility'),ollamaLensPrimary:ollamaRoleModel('lensPrimary'),ollamaLensChallenger:ollamaRoleModel('lensChallenger'),ollamaSynthesis:ollamaRoleModel('synthesis'),ollamaTranslator:ollamaRoleModel('translator'),ollamaBuilder:ollamaRoleModel('builder'),ollamaLedger:ollamaRoleModel('ledger'),ollamaCtxUtility:lsGet('vessel_ollama_context_utility','8192'),ollamaCtxLens:lsGet('vessel_ollama_context_lens','16384'),ollamaCtxSynthesis:lsGet('vessel_ollama_context_synthesis','32768'),ollamaCtxTranslator:lsGet('vessel_ollama_context_translator','32768'),ollamaCtxBuilder:lsGet('vessel_ollama_context_builder','32768'),ollamaCtxLedger:lsGet('vessel_ollama_context_ledger','24576'),paidCeiling:lsGet('vessel_paid_run_ceiling_usd','0'),costOpenAIIn:lsGet('vessel_cost_openai_input_mtok','0'),costOpenAIOut:lsGet('vessel_cost_openai_output_mtok','0'),costAnthropicIn:lsGet('vessel_cost_anthropic_input_mtok','0'),costAnthropicOut:lsGet('vessel_cost_anthropic_output_mtok','0'),costGrokIn:lsGet('vessel_cost_grok_input_mtok','0'),costGrokOut:lsGet('vessel_cost_grok_output_mtok','0'),costGeminiIn:lsGet('vessel_cost_gemini_input_mtok','0'),costGeminiOut:lsGet('vessel_cost_gemini_output_mtok','0'),costOllamaCloudIn:lsGet('vessel_cost_ollama_cloud_input_mtok','0'),costOllamaCloudOut:lsGet('vessel_cost_ollama_cloud_output_mtok','0'),ollamaHeavyConcurrent:lsGet('vessel_ollama_heavy_concurrent','1'),ollamaTimeoutUtility:lsGet('vessel_ollama_timeout_utility_sec','300'),ollamaTimeoutLens:lsGet('vessel_ollama_timeout_lens_sec','900'),ollamaTimeoutSynthesis:lsGet('vessel_ollama_timeout_synthesis_sec','1200'),ollamaTimeoutTranslator:lsGet('vessel_ollama_timeout_translator_sec','1200'),ollamaTimeoutBuilder:lsGet('vessel_ollama_timeout_builder_sec','1200'),ollamaTimeoutLedger:lsGet('vessel_ollama_timeout_ledger_sec','900'),ollamaCompletionUtility:lsGet('vessel_ollama_completion_utility_tokens','4096'),ollamaCompletionLens:lsGet('vessel_ollama_completion_lens_tokens','8192'),ollamaCompletionSynthesis:lsGet('vessel_ollama_completion_synthesis_tokens','16384'),ollamaCompletionTranslator:lsGet('vessel_ollama_completion_translator_tokens','16384'),ollamaCompletionBuilder:lsGet('vessel_ollama_completion_builder_tokens','16384'),ollamaCompletionLedger:lsGet('vessel_ollama_completion_ledger_tokens','12288'),ollamaThinkUtility:lsGet('vessel_ollama_think_utility','off'),ollamaThinkLens:lsGet('vessel_ollama_think_lens','off'),ollamaThinkSynthesis:lsGet('vessel_ollama_think_synthesis','on'),ollamaThinkTranslator:lsGet('vessel_ollama_think_translator','off'),ollamaThinkBuilder:lsGet('vessel_ollama_think_builder','off'),ollamaThinkLedger:lsGet('vessel_ollama_think_ledger','on'),computeBrokerMode:computeBrokerMode(),computeBrokerPaidMode:computeBrokerPaidMode(),computeBrokerThreshold:String(computeBrokerLocalThreshold()),gpuRouteMode:gpuRouteMode(),executionTier:executionTier(),anthropicChatModel:tierModelFor('anthropic','chat'),anthropicWorkModel:tierModelFor('anthropic','work'),anthropicDeepModel:tierModelFor('anthropic','deep'),openaiChatModel:tierModelFor('openai','chat'),openaiWorkModel:tierModelFor('openai','work'),openaiDeepModel:tierModelFor('openai','deep'),grokChatModel:tierModelFor('grok','chat'),grokWorkModel:tierModelFor('grok','work'),grokDeepModel:tierModelFor('grok','deep'),geminiChatModel:tierModelFor('gemini','chat'),geminiWorkModel:tierModelFor('gemini','work'),geminiDeepModel:tierModelFor('gemini','deep')});});const [url,setUrl]=useState(p.ollamaUrl);const [tts,setTts]=useState(p.tts);const [saved,setSaved]=useState(false);const [tab,setTab]=useState('display');const [vox,setVox]=useState([]);const [ctx,setCtx]=useState(p.contextLimit);const [stream,setStream]=useState(p.streamEnabled);const [readable,setReadable]=useState(p.readability);const [textScale,setTextScale]=useState(p.textScale);const [uiScale,setUiScale]=useState(p.uiScale||1.25);const [ollamaModels,setOllamaModels]=useState(function(){return ollamaCatalog();});const [ollamaScanBusy,setOllamaScanBusy]=useState(false);const [ollamaScanErr,setOllamaScanErr]=useState('');const [persistKeys,setPersistKeys]=useState(function(){return secretPersistenceEnabled();});const [keyringMsg,setKeyringMsg]=useState('');const [brainModeSetting,setBrainModeSetting]=useState(function(){return brainRoutingMode();});const [brainApproved,setBrainApproved]=useState(function(){return brainApprovedModels();});const [brainTest,setBrainTest]=useState(null);const [autoFabricMsg,setAutoFabricMsg]=useState('');const [modelScoutArena,setModelScoutArena]=useState(function(){return modelScoutArenaSnapshot();});const [modelScoutWeb,setModelScoutWeb]=useState(null);const [modelScoutIntake,setModelScoutIntake]=useState(function(){return modelScoutIntakeSnapshot();});const [modelScoutBusy,setModelScoutBusy]=useState(false);const [modelScoutMsg,setModelScoutMsg]=useState('');const [modelScoutBench,setModelScoutBench]=useState(function(){return modelChallengerBenchSnapshot();});const [modelScoutBenchBusy,setModelScoutBenchBusy]=useState('');
   useEffect(function(){if(window.speechSynthesis){const load=function(){setVox(window.speechSynthesis.getVoices());};load();window.speechSynthesis.onvoiceschanged=load;};},[]);
-  const discoverOllamaRows=async function(){const base=String(url||'http://localhost:11434').replace(/\/$/,'');const tr=await fetch(base+'/api/tags');if(!tr.ok)throw new Error('GET /api/tags → HTTP '+tr.status);const td=await tr.json();const rows=await Promise.all((td.models||[]).map(async function(m){const cloud=Number(m.size||0)<=0||/:cloud$/i.test(m.name||'')||/-cloud$/i.test(m.name||'');let show={};if(!cloud){try{const sr=await fetch(base+'/api/show',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.name,verbose:false})});if(sr.ok)show=await sr.json();}catch(e){}}const info=show.model_info||{};const ctxKey=Object.keys(info).find(function(k){return /\.context_length$/.test(k);});return {name:m.name||m.model,model:m.model||m.name,size:Number(m.size||0),digest:m.digest||'',modifiedAt:m.modified_at||'',location:cloud?'CLOUD':'LOCAL',family:String(show.details&&show.details.family||m.details&&m.details.family||info['general.architecture']||''),architecture:String(info['general.architecture']||show.details&&show.details.family||''),parameterSize:String(show.details&&show.details.parameter_size||m.details&&m.details.parameter_size||''),quantization:String(show.details&&show.details.quantization_level||m.details&&m.details.quantization_level||''),contextLength:ctxKey?Number(info[ctxKey])||null:null,capabilities:Array.isArray(show.capabilities)?show.capabilities:[]};}));rows.sort(function(a,b){if(a.location!==b.location)return a.location==='LOCAL'?-1:1;return Number(b.size||0)-Number(a.size||0);});writeJSON('vessel_ollama_catalog_v1',rows);setOllamaModels(rows);return rows;};
+  const discoverOllamaRows=async function(){const base=String(url||'http://localhost:11434').replace(/\/$/,'');const tr=await fetch(base+'/api/tags');if(!tr.ok)throw new Error('GET /api/tags → HTTP '+tr.status);const td=await tr.json();const rows=await Promise.all((td.models||[]).map(async function(m){const cloud=Number(m.size||0)<=0||/:cloud$/i.test(m.name||'')||/-cloud$/i.test(m.name||'');let show={};if(!cloud){try{const sr=await fetch(base+'/api/show',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.name,verbose:false})});if(sr.ok)show=await sr.json();}catch(e){}}const info=show.model_info||{};const ctxKey=Object.keys(info).find(function(k){return /\.context_length$/.test(k);});return {name:m.name||m.model,model:m.model||m.name,size:Number(m.size||0),digest:m.digest||'',modifiedAt:m.modified_at||'',location:(cloud||m.remote_host||m.remote_model||show.remote_host||show.remote_model)?'CLOUD':'LOCAL',family:String(show.details&&show.details.family||m.details&&m.details.family||info['general.architecture']||''),architecture:String(info['general.architecture']||show.details&&show.details.family||''),parameterSize:String(show.details&&show.details.parameter_size||m.details&&m.details.parameter_size||''),quantization:String(show.details&&show.details.quantization_level||m.details&&m.details.quantization_level||''),contextLength:ctxKey?Number(info[ctxKey])||null:null,capabilities:Array.isArray(show.capabilities)?show.capabilities:[]};}));rows.sort(function(a,b){if(a.location!==b.location)return a.location==='LOCAL'?-1:1;return Number(b.size||0)-Number(a.size||0);});writeJSON('vessel_ollama_catalog_v1',rows);setOllamaModels(rows);return rows;};
   const scanOllama=async function(){setOllamaScanBusy(true);setOllamaScanErr('');setAutoFabricMsg('');try{await discoverOllamaRows();setModelScoutArena(modelScoutArenaSnapshot());}catch(e){setOllamaScanErr(String(e&&e.message||e)+' · If this page is hosted rather than opened locally, Ollama may require OLLAMA_ORIGINS to allow the browser origin.');}finally{setOllamaScanBusy(false);}};
   const applyLocalAutoFabricPlan=function(plan){if(!plan||plan.status!=='READY'){setOllamaScanErr(plan&&plan.warnings&&plan.warnings[0]||'AutoFabric could not build a local routing plan.');return null;}const r=plan.roles,t=plan.thinkModes;setLoc(function(prev){return Object.assign({},prev,{ollamaUtility:r.utility,ollamaLensPrimary:r.lensPrimary,ollamaLensChallenger:r.lensChallenger,ollamaSynthesis:r.synthesis,ollamaTranslator:r.translator,ollamaBuilder:r.builder,ollamaLedger:r.ledger,ollamaThinkUtility:t.utility,ollamaThinkLens:t.lens,ollamaThinkSynthesis:t.synthesis,ollamaThinkTranslator:t.translator,ollamaThinkBuilder:t.builder,ollamaThinkLedger:t.ledger});});setBrainApproved(plan.approvedModels.slice());setBrainModeSetting('AUTO');brainSetApprovedModels(plan.approvedModels);brainSetRoutingMode('AUTO');gpuSetRouteMode(plan.gpuMode||loc.gpuRouteMode||'GPU_FIRST');[['utility',r.utility],['lensPrimary',r.lensPrimary],['lensChallenger',r.lensChallenger],['synthesis',r.synthesis],['translator',r.translator],['builder',r.builder],['ledger',r.ledger]].forEach(function(x){lsSet(ollamaRoleStorageKey(x[0]),String(x[1]||''));});[['utility',t.utility],['lens',t.lens],['synthesis',t.synthesis],['translator',t.translator],['builder',t.builder],['ledger',t.ledger]].forEach(function(x){lsSet('vessel_ollama_think_'+x[0],String(x[1]||'off'));});try{appendReceipt({receiptType:'LocalFabricAutoConfigReceipt',version:LOCAL_AUTOFABRIC_VERSION,capabilityRegistryVersion:RUNTIME_CAPABILITY_REGISTRY_VERSION,gpuGovernorVersion:GPU_ROUTE_GOVERNOR_VERSION,gpuMode:plan.gpuMode,uniqueRoleModels:plan.uniqueRoleModels||[],roleResources:plan.roleResources||{},approvedModels:plan.approvedModels.slice(),roleMappings:Object.assign({},plan.roles),thinkModes:Object.assign({},plan.thinkModes),brainRoutingMode:'AUTO',executionPolicyPreserved:String(loc.ollamaPolicy||ollamaExecutionPolicy()),activeExecutorPreserved:true,authority:'HUMAN_OPERATOR_GRANT',epistemicAuthority:'NONE',warnings:(plan.warnings||[]).slice(),createdAt:Date.now()});}catch(_e){}setAutoFabricMsg('AUTO FABRIC READY · '+plan.gpuMode+' · '+plan.modelCount+' approved · '+plan.uniqueRoleModelCount+' unique role models · Crane Fly AUTO · Synthesis THINK '+String(t.synthesis||'off').toUpperCase()+' · active executor unchanged'+(plan.warnings.length?' · '+plan.warnings.join(' '):''));return plan;};
   const autoConfigureLocalFabric=async function(){
@@ -11679,6 +11869,13 @@ const Settings = function(p) {
         React.createElement('div',{style:{marginTop:10,padding:'12px',background:'rgba(249,115,22,.04)',border:'1px solid rgba(249,115,22,.14)',borderRadius:5}},
           React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:7,flexWrap:'wrap'}},React.createElement('div',{style:{display:'flex',alignItems:'center',gap:5}},React.createElement(MDot,{color:'#F97316',size:5}),React.createElement('span',{style:{fontFamily:'JetBrains Mono,monospace',fontSize:'.53rem',color:'#D2B98A'}},'Ollama Local Executor Fabric v'+OLLAMA_FABRIC_VERSION)),React.createElement('div',{style:{display:'flex',gap:5,flexWrap:'wrap'}},React.createElement('button',{onClick:scanOllama,disabled:ollamaScanBusy,style:{padding:'4px 8px',border:'1px solid rgba(249,115,22,.3)',background:'rgba(249,115,22,.08)',color:'#FFAD6B',borderRadius:4,cursor:'pointer',fontFamily:'JetBrains Mono,monospace',fontSize:'.46rem'}},ollamaScanBusy?'SCANNING…':'SCAN INSTALLED MODELS'),React.createElement('button',{onClick:autoConfigureLocalFabric,disabled:ollamaScanBusy,style:{padding:'4px 8px',border:'1px solid rgba(105,227,216,.40)',background:'rgba(105,227,216,.08)',color:'var(--teal)',borderRadius:4,cursor:'pointer',fontFamily:'JetBrains Mono,monospace',fontSize:'.46rem',fontWeight:600}},ollamaScanBusy?'CONFIGURING…':'AUTO-CONFIGURE LOCAL FABRIC'))),
           React.createElement('input',{className:'ki',placeholder:'http://localhost:11434',value:url,onChange:function(e){setUrl(e.target.value);},style:{marginBottom:7}}),
+          React.createElement(LocalTournament,{url:url,models:ollamaModels,stage:function(assignments){
+            setLoc(prev=>{
+              const next=Object.assign({},prev);
+              for(const {role,pick} of assignments) next['ollama'+role[0].toUpperCase()+role.slice(1)]=pick;
+              return next;
+            });
+          }}),
           React.createElement(LocalAptitude,{url:url,models:ollamaModels,stage:function(role,name){
             const key='ollama'+role[0].toUpperCase()+role.slice(1);
             setLoc(prev=>Object.assign({},prev,{[key]:name}));

@@ -119,6 +119,7 @@ function aptitudeShape(fixture,text) {
   try {
     const value=JSON.parse(text);
     if(!value || typeof value!=="object" || Array.isArray(value)) return false;
+    if(fixture.fixtureId?.startsWith("aptitude_check_v1_") && Object.keys(value).length!==2) return false;
     return fixture.requiredKeys.every(key=>{
       const v=value[key];
       if((fixture.arrayKeys||[]).includes(key))

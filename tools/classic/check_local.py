@@ -22,8 +22,8 @@ with sync_playwright() as pw:
         calls.push(pathname);
         if(pathname==="/api/ps")return Response.json({models:[]});
         if(pathname==="/api/tags")return Response.json({models:
-          ["general:8b","coder:7b","bad:cloud","embed","remote","unknown"].map(name=>({
-            name,size:4e9,digest:scenario==="drift"&&preview?"new":"v1"
+          ["general:8b","coder:7b","bad:cloud","embed","remote","unknown",...(scenario==="roster"?waveLabTags:[])].map(name=>({
+            name,size:4e9,digest:scenario==="drift"&&preview?"new":"v1"+name
           }))});
         if(pathname==="/api/show"){
           const {model}=JSON.parse(options.body);
@@ -82,6 +82,15 @@ with sync_playwright() as pw:
         if(path!=="/api/chat")return metadata(url,opts);
         const body=JSON.parse(opts.body);
         inputs.push(body);
+        if(scenario==="tourney"){
+          const f=Object.keys(aptitudeQuestions).flatMap(r=>[modelChallengerFixture(r),tournamentFixture(r)])
+            .find(f=>body.messages.at(-1).content.includes(f.user));
+          const obj=Object.fromEntries(f.requiredKeys.map(k=>[k,f.arrayKeys?.includes(k)?["one","two"]:"value"]));
+          Object.assign(obj,f.expected);
+          if(body.model==="coder:7b" && f.expected.answer)obj.answer="wrong";
+          return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,prompt_eval_count:90,
+            message:{role:"assistant",content:JSON.stringify(obj)}});
+        }
         if(scenario==="hold")return new Promise((resolve,reject)=>{
           opts.signal.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")));
         });
@@ -118,6 +127,37 @@ with sync_playwright() as pw:
     assert "Inventory changed" in trial.inner_text()
     assert page.evaluate("inputs.length===0")
     assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
+    tour = page.locator("#local-tournament")
+    tour.locator(":scope > summary").click()
+    tour.get_by_text("Select all local models").click()
+    run = tour.get_by_text("Run tournament",exact=True)
+    for mode in ["cancel","drift","hold","tourney"]:
+        page.evaluate("s=>{scenario=s;preview='';inputs=[]}",mode)
+        run.click(timeout=3000)
+        if mode=="hold":
+            page.wait_for_function("inputs.length===1",timeout=3000)
+            tour.get_by_text("Stop tournament").click(timeout=3000)
+        run.wait_for(timeout=12000)
+        print(tour.locator('[role="status"]').inner_text())
+        assert page.evaluate("inputs.length")=={"hold":1,"tourney":28}.get(mode,0)
+    assert page.evaluate("inputs.every(b=>b.options.num_predict===768)")
+    assert tour.locator("section strong").count()==7
+    with page.expect_download(timeout=3000) as download:
+        tour.get_by_text("Export measurement JSON").click()
+    import json
+    report=json.loads(download.value.path().read_text())
+    assert all(r["pick"]=="general:8b" for r in report["roles"]),report["roles"]
+    assert len(report["results"])==28 and "Return JSON" not in json.dumps(report)
+    tour.get_by_text("Review team assignments").click(timeout=3000)
+    tour.get_by_text("Staged 7 roles",exact=False).wait_for(timeout=3000)
+    assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
+    page.evaluate("scenario='roster'")
+    page.get_by_text("SCAN INSTALLED MODELS",exact=True).click(timeout=3000)
+    tour.get_by_text("PhiMadaPrime · WaveLab roster").click()
+    tour.get_by_text("Select listed WaveLab tags").click()
+    assert "84 trials" in tour.inner_text(),tour.inner_text()
+    assert "Monday Local" in tour.inner_text()
+    assert tour.locator("label").count()==15
     previous_calls = page.evaluate("calls.length")
     page.locator("#open").evaluate("(el)=>el.click()")
     panel = page.get_by_role("dialog", name="Phi Aura")

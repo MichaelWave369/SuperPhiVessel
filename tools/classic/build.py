@@ -53,6 +53,8 @@ def build():
     expected = panel.replace("/* STREAM */", reader)
     if html.count((HERE / "aptitude.js").read_text(encoding="utf-8")) != 1:
         raise ValueError("Local aptitude panel differs from source")
+    if html.count((HERE / "tournament.js").read_text(encoding="utf-8")) != 1:
+        raise ValueError("Local tournament differs from source")
     if html.count(expected) != 1:
         raise ValueError("Inline Aura modules differ from tools/classic")
     return ROOT / runtime["path"]

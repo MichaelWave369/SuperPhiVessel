@@ -1,12 +1,12 @@
 // Audited against canonical runtime/MANIFEST.json v2.0-alpha.11.0.54.12 source blob
-// cd6aafcba6a1ca3ce339f7bfe5045d97964062c3, PV-BUNDLE-0.1 / phivessel.bundle.v1.
+// 15e921b1414ca78a253b64ff50d9f0954b019a97, PV-BUNDLE-0.1 / phivessel.bundle.v1.
 // Read-only, browser-side extraction of TEXT records. No identity/runtime restoration.
 import {sha256, convert} from "./portable-web.mjs";
 
 export const CANONICAL_SCHEMA = "phivessel.bundle.v1";
 export const CANONICAL_VERSION = "PV-BUNDLE-0.1";
 export const AUDITED_RUNTIME = "2.0-alpha.11.0.54.12";
-export const AUDITED_BLOB = "cd6aafcba6a1ca3ce339f7bfe5045d97964062c3";
+export const AUDITED_BLOB = "15e921b1414ca78a253b64ff50d9f0954b019a97";
 const MAX_BYTES = 2_000_000;
 const MAX_ITEMS = 500;
 const textBytes = new TextEncoder();
