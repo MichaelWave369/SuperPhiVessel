@@ -47,6 +47,7 @@ function LocalTournament({url,models,stage}) {
   const [roles,setRoles]=React.useState(Object.keys(aptitudeQuestions));
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
+  const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
   const active=React.useRef(null);
   const base=url||"http://localhost:11434";
@@ -57,7 +58,7 @@ function LocalTournament({url,models,stage}) {
   const tasks=entries.length*roles.length*2;
   const key=JSON.stringify([base,entries.map(m=>[m.name,m.digest]),roles]);
   React.useEffect(()=>{
-    setReport(null);notify("");setBusy(false);
+    setCards(null);setReport(null);notify("");setBusy(false);
     return ()=>{active.current?.abort();active.current=null};
   },[key]);
 
@@ -65,12 +66,13 @@ function LocalTournament({url,models,stage}) {
     const pool=brainApprovedModelsState();
     return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
   }
-  async function run(apply=false) {
+  async function run(apply=false,creative=false) {
+    const tasks=creative?entries.length*creativeScenes.length:entries.length*roles.length*2;
     if(active.current || duplicate || entries.length<2 || !tasks) return;
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    if(!apply) setReport(null);
+    if(!apply) {setReport(null);setCards(null)}
     try {
       notify("Checking selected local models…");
       const inventory=await localFitInventory(base);
@@ -101,20 +103,33 @@ function LocalTournament({url,models,stage}) {
         notify("Staged "+assignments.length+" roles. Review thinking modes and Save Settings to keep them.");
         return;
       }
-      const scope=[inventory.base,entries.map(m=>m.name).join(", "),roles.join(", "),
+      const scope=[inventory.base,entries.map(m=>m.name).join(", "),creative?"Human creative review":roles.join(", "),
         tasks+" sequential trials · 768 output tokens each · up to 180 seconds per inference.",
-        "Two fixed prompts per role. GPU preflight may load or unload models. No chats or files.",
+        creative?"Three fictional prompts per model. GPU preflight may load or unload models. Responses shown for rating.":"Two fixed prompts per role. GPU preflight may load or unload models. No chats or files.",
         "Scoped grants and measurement receipts only. No automatic assignments."];
       if(!window.confirm(["Start local tournament?",...scope].join("\n"))) {notify("Cancelled before inference.");return}
       const results=[], session=activeVesselContextId()||"settings";
       let expires=Date.now()+600000;
-      for(const m of entries) for(const role of roles) for(const round of [0,1]) {
+      for(const m of entries) for(const role of creative?["utility"]:roles) for(const round of creative?creativeScenes.keys():[0,1]) {
         await fresh();
         if(Date.now()>=expires) {
           if(!window.confirm(["Continue remaining "+(tasks-results.length)+" trials for another ten minutes?",...scope].join("\n")))
             throw Error("Continuation declined. No recommendation.");
           expires=Date.now()+600000;
           await fresh();
+        }
+        if(creative) {
+          const grant=modelChallengeGrantCreate(role,m.name,m.name,session,false,round);
+          appendReceipt(grant);
+          notify("Recording voices · "+(results.length+1)+"/"+tasks);
+          const row={model:m.name,index:round,fixtureHash:grant.fixtureHash,status:"UNAVAILABLE"};
+          try {
+            row.reply=await creativeTrial(inventory.base,m,round,grant,signal);
+            row.status="COMPLETED";
+          } catch {signal.throwIfAborted()}
+          await fresh();
+          results.push(row);
+          continue;
         }
         const fixture=round?tournamentFixture(role):modelChallengerFixture(role);
         const grant=modelChallengeGrantCreate(role,m.name,m.name,session,round===1);
@@ -132,6 +147,11 @@ function LocalTournament({url,models,stage}) {
         await fresh();
         if(row.modelDigest!==m.digest) throw Error("Digest changed. Retest.");
         results.push(row);
+      }
+      if(creative) {
+        setCards(blindCards(entries,results));
+        notify("Rate the voices below. Settings unchanged.");
+        return;
       }
       const table=tournamentRanking(entries,roles,results,allowed);
       appendReceipt({receiptType:"LocalAptitudeTournament",createdAt:Date.now(),results,
@@ -164,6 +184,13 @@ function LocalTournament({url,models,stage}) {
     h("button",{disabled:busy,onClick:()=>choose(names)},"Select all local models"),
     h("button",{disabled:busy,onClick:()=>choose([])},"Clear selection"),
     h("div",{style:{maxHeight:175,overflow:"auto"}},names.length?checks(names,selected,choose):"Scan installed models first."),
+    h("details",null,
+      h("summary",null,"Personality and creative aptitude"),
+      h("p",null,"Uses selected models across three scenes, independent of chambers. "+entries.length*3+
+        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting a run clears review."),
+      h("details",null,h("summary",null,"Preview creative prompts"),creativeScenes.map(([title,prompt])=>h("p",{key:title},title+" · "+prompt))),
+      h("button",{disabled:busy||duplicate||entries.length<2,onClick:()=>run(false,true)},"Run blind creative review"),
+      cards && h(CreativeReview,{cards,clear:()=>{setCards(null);notify("")}})),
     h("fieldset",null,h("legend",null,"Chambers"),checks(Object.keys(aptitudeQuestions),roles,setRoles)),
     h("details",null,h("summary",null,"Inspect fixed prompts"),roles.map(role=>h("p",{key:role},
       role+" · "+modelChallengerFixture(role).user+" / "+tournamentFixture(role).user))),

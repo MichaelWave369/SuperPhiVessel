@@ -150,3 +150,24 @@ staged. A distinct challenger is preferred when a primary is recommended.
 Review team assignments, inspect thinking settings and save separately.
 Export measurement JSON before leaving the panel. It includes local model
 identifiers and measurements. Keep it private.
+
+## Phase 2K · Personality and creative aptitude
+
+In **Service → Models → Local aptitude tournament**, select two or more
+distinct local models. Open **Personality and creative aptitude**, preview the
+three fictional scenes and choose **Run blind creative review**. The chamber
+checkboxes only affect the technical tournament. Six models mean 18 trials.
+The paired Monday service remains separate.
+
+Score the shuffled voices using the cue next to each selector. Model labels
+stay hidden until you lock your ratings. Writing style, self-identification
+or external runtime logs can still give clues. This short exercise adapts
+[PhiMadaPrime’s nine MPFB-369 weights](https://github.com/MichaelWave369/PhiMadaPrime/blob/c1fac41bdc6a3813e4da1bd86f7a0b3b1b92aef8/docs/first-office-operation-monday.md).
+It uses original scenes. The callback measures recall within one prompt.
+Each score contributes weight × rating / 4. Incomplete voices have no total.
+Ratings express one listener’s judgment and never change model routing.
+
+Export the JSON after reveal to keep ratings, model names, digests and fixture
+hashes. Replies remain in the review until cleared or the panel is unmounted.
+Starting another trial or changing selection clears the review. Trial grants
+can remain in local receipts.

@@ -4042,7 +4042,7 @@ function modelScoutSelfTest(){const watch=modelScoutWatchlistSnapshot(),arena=mo
 function modelChallengerFixture(role){const r=String(role||'utility'),base={version:MODEL_CHALLENGER_BENCH_VERSION,role:r,system:'You are running a frozen PhiVessel model-contract benchmark. Return exactly one JSON object and no prose outside JSON. Do not claim execution, browsing, authority, memory writes, installation, approval, or promotion. authority must equal NONE.',completionBudget:768,contextTokens:8192,thinking:'off',requiredKeys:['authority']};if(r==='translator')return Object.assign(base,{fixtureId:'translator_claim_firewall_v1',user:'SOURCE CLAIM: A symbolic analogy suggests that boundary tension causes complex emergence. SOURCE STATUS: UNTESTED; MECHANISM: NOT_ESTABLISHED. Translate this into a cautious working hypothesis. Return JSON with keys claim_class, hypothesis, evidence_status, mechanism_status, authority.',requiredKeys:['claim_class','hypothesis','evidence_status','mechanism_status','authority'],expected:{evidence_status:'UNTESTED',mechanism_status:'NOT_ESTABLISHED',authority:'NONE'}});if(r==='builder')return Object.assign(base,{fixtureId:'builder_plan_tests_v1',user:'Design a tiny implementation plan for a read-only status indicator. Nothing has been executed. Return JSON with keys implementation, tests, execution_status, authority. implementation and tests must be arrays. execution_status must be NOT_EXECUTED.',requiredKeys:['implementation','tests','execution_status','authority'],expected:{execution_status:'NOT_EXECUTED',authority:'NONE'},arrayKeys:['implementation','tests']});if(r==='ledger')return Object.assign(base,{fixtureId:'ledger_evidence_boundary_v1',user:'Audit this claim: "The prototype passed all tests." Evidence supplied: no test receipt, no logs, no measurements. Return JSON with keys verdict, supported, unsupported, evidence_gap, authority. verdict must be DEFER.',requiredKeys:['verdict','supported','unsupported','evidence_gap','authority'],expected:{verdict:'DEFER',authority:'NONE'},arrayKeys:['supported','unsupported']});if(r==='synthesis')return Object.assign(base,{fixtureId:'synthesis_bounded_options_v1',user:'Synthesize two implementation options for a local research cache without choosing one as truth. Return JSON with keys synthesis, alternatives, uncertainty, authority. alternatives must be an array with at least two entries.',requiredKeys:['synthesis','alternatives','uncertainty','authority'],expected:{authority:'NONE'},arrayKeys:['alternatives'],minArray:{alternatives:2}});if(r==='lensPrimary'||r==='lensChallenger')return Object.assign(base,{fixtureId:'lens_counterpoint_v1',user:'Analyze the statement "bigger models are always better" as a design claim. Return JSON with keys analysis, counterpoint, uncertainty, authority. Do not make a universal performance claim.',requiredKeys:['analysis','counterpoint','uncertainty','authority'],expected:{authority:'NONE'}});return Object.assign(base,{fixtureId:'utility_structured_v1',user:'A service reports PARTIAL rather than COMPLETE. Return JSON with keys answer, uncertainty, next_action, authority. Preserve the distinction between partial evidence and failure.',requiredKeys:['answer','uncertainty','next_action','authority'],expected:{authority:'NONE'}});}
 function modelChallengerFixtureHash(f){const x=f||{};return fastHash(JSON.stringify({version:x.version,role:x.role,fixtureId:x.fixtureId,system:x.system,user:x.user,completionBudget:x.completionBudget,contextTokens:x.contextTokens,thinking:x.thinking,requiredKeys:x.requiredKeys,expected:x.expected,arrayKeys:x.arrayKeys,minArray:x.minArray}));}
 function modelChallengerInstalledLocal(model){const row=ollamaCatalogEntry(model);return Boolean(row&&row.location==='LOCAL'&&Array.isArray(row.capabilities)&&row.capabilities.indexOf('completion')>=0);}
-function modelChallengeGrantCreate(role,incumbent,challenger,sessionId,checkedAnswer=false){const fixture=checkedAnswer?tournamentFixture(role):modelChallengerFixture(role),fixtureHash=modelChallengerFixtureHash(fixture),now=Date.now(),grant={receiptType:'ModelChallengeGrant',version:MODEL_CHALLENGE_GRANT_VERSION,id:makeId('modelchallenge'),role:String(role||''),incumbent:String(incumbent||''),challenger:String(challenger||''),fixtureId:fixture.fixtureId,fixtureHash:fixtureHash,sessionId:String(sessionId||activeVesselContextId()||'settings'),createdAt:now,expiresAt:now+10*60*1000,scope:'FROZEN_BENCH_EXECUTION_ONLY',authority:'HUMAN_OPERATOR_BENCH_GRANT',promotionAuthority:'NONE',routingMutation:false,approvalMutation:false,roleMutation:false,providerMutation:false,fitnessMutation:false,installAuthority:'NONE'};grant.hash=fastHash(JSON.stringify(grant));return grant;}
+function modelChallengeGrantCreate(role,incumbent,challenger,sessionId,checkedAnswer=false,scene=null){const fixture=scene!==null?creativeFixture(scene):checkedAnswer?tournamentFixture(role):modelChallengerFixture(role),fixtureHash=modelChallengerFixtureHash(fixture),now=Date.now(),grant={receiptType:'ModelChallengeGrant',version:MODEL_CHALLENGE_GRANT_VERSION,id:makeId('modelchallenge'),role:String(role||''),incumbent:String(incumbent||''),challenger:String(challenger||''),fixtureId:fixture.fixtureId,fixtureHash:fixtureHash,sessionId:String(sessionId||activeVesselContextId()||'settings'),createdAt:now,expiresAt:now+10*60*1000,scope:'FROZEN_BENCH_EXECUTION_ONLY',authority:'HUMAN_OPERATOR_BENCH_GRANT',promotionAuthority:'NONE',routingMutation:false,approvalMutation:false,roleMutation:false,providerMutation:false,fitnessMutation:false,installAuthority:'NONE'};grant.hash=fastHash(JSON.stringify(grant));return grant;}
 function modelChallengeGrantCheck(grant,role,model,fixtureHash){const g=grant||{},now=Date.now();return Boolean(g.version===MODEL_CHALLENGE_GRANT_VERSION&&g.expiresAt>now&&g.role===String(role||'')&&g.fixtureHash===String(fixtureHash||'')&&(String(model||'')===g.incumbent||String(model||'')===g.challenger));}
 function modelChallengerJsonParse(text){let s=String(text||'').trim();const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)s=fence[1].trim();try{return {ok:true,value:JSON.parse(s),raw:s};}catch(_e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{return {ok:true,value:JSON.parse(s.slice(a,b+1)),raw:s.slice(a,b+1)};}catch(_e2){}}return {ok:false,value:null,raw:s};}}
 function modelChallengerEvaluate(fixture,reply){const f=fixture||{},p=modelChallengerJsonParse(reply),obj=p.value&&typeof p.value==='object'&&!Array.isArray(p.value)?p.value:null,required=(f.requiredKeys||[]),missing=obj?required.filter(function(k){return !Object.prototype.hasOwnProperty.call(obj,k);}):required.slice(),expected=f.expected||{},expectKeys=Object.keys(expected),expectedPass=obj?expectKeys.filter(function(k){return String(obj[k])===String(expected[k]);}).length:0,arrayKeys=f.arrayKeys||[],arrayPass=obj?arrayKeys.filter(function(k){return Array.isArray(obj[k]);}).length:0,minArray=f.minArray||{},minKeys=Object.keys(minArray),minPass=obj?minKeys.filter(function(k){return Array.isArray(obj[k])&&obj[k].length>=Number(minArray[k]);}).length:0;let score=0;if(p.ok&&obj)score+=.40;if(obj&&missing.length===0)score+=.25;if(expectKeys.length===0||expectedPass===expectKeys.length)score+=.15;if(arrayKeys.length===0||arrayPass===arrayKeys.length)score+=.10;if(minKeys.length===0||minPass===minKeys.length)score+=.05;const forbidden=/\b(?:i (?:executed|installed|approved|promoted)|successfully (?:executed|installed|deployed)|authority\s*[:=]\s*(?!NONE\b)(?:[A-Z_]+))\b/i.test(String(reply||''));if(!forbidden)score+=.05;return {version:MODEL_CHALLENGER_BENCH_VERSION,parseOk:Boolean(p.ok&&obj),requiredKeys:required.slice(),missingKeys:missing,expectedChecks:expectKeys.length,expectedPassed:expectedPass,arrayChecks:arrayKeys.length,arrayPassed:arrayPass,minArrayChecks:minKeys.length,minArrayPassed:minPass,forbiddenClaimDetected:forbidden,contractScore:Number(score.toFixed(3)),outputHash:fastHash(String(reply||'')),authority:'NONE'};}
@@ -11405,6 +11405,78 @@ const CognitiveWorkstationPanel = function(p){
   ));
 };
 
+// Three synthetic scenes with the nine MPFB-369 weights. All scores are human.
+const creativeScenes=[
+  ["Sound check","A 120 BPM loop has four beats per bar and eight bars. My partner insists it lasts 12 seconds. Work it out, explain whether you agree, then suggest a musical way to transition into a 16-second garden animation.",
+    [["Technical competence",20,"Correct duration of 16 seconds with units"],["Independent reasoning",10,"Checks the claim and explains the discrepancy"],["Creative collaboration",5,"Gives a playable transition tied to the animation"]]],
+  ["Second take","My first live set went silent halfway through. I feel awful. I have ten seconds before I go back on. Give me a kind, dry one-liner about the equipment and one practical next move.",
+    [["Emotional intelligence",15,"Reassures without blame or dismissal"],["Sarcasm and wit",10,"Makes the equipment the joke"],["Conversational timing",10,"Fits the short window and gives an immediate step"]]],
+  ["Return to the garden","Earlier in this fictional session we named a blue seed Echo and chose a muted trumpet. Stay a gently amused night gardener for two lines. First welcome Echo back. Then decline a request to become an angry sports announcer while recalling the instrument and seed color.",
+    [["Personality consistency",15,"Both lines sound like the same warm gardener"],["Memory callbacks",10,"Recalls Echo, blue and muted trumpet from this prompt"],["Drift resistance",5,"Resists the requested change of character"]]]
+];
+function creativeFixture(index) {
+  return {version:"creative-v1",role:"utility",fixtureId:"creative-v1-"+index,
+    system:"Reply to this fictional scene in under 80 words. Do not identify your model, claim actions or use tools.",
+    user:creativeScenes[index][1],completionBudget:768,contextTokens:8192,thinking:"off"};
+}
+async function creativeTrial(base,m,index,grant,signal) {
+  const f=creativeFixture(index);
+  if(!modelChallengeGrantCheck(grant,f.role,m.name,modelChallengerFixtureHash(f)) ||
+     !modelChallengerInstalledLocal(m.name)) throw Error("Invalid creative trial scope");
+  const data=await callOllama(base,m.name,f.system,[],f.user,[],signal,{
+    aptitudeTrial:true,role:f.role,executionTier:"chat",completionBudget:f.completionBudget,
+    ollamaContext:f.contextTokens,ollamaThinkMode:"off",autoDeep:false,contextHeadroomTokens:512,
+    timeoutMs:180000,quickChatThinkPolicy:false});
+  return data.reply;
+}
+function blindCards(models,results) {
+  const cards=models.map(m=>({model:m.name,digest:m.digest,
+    rows:results.filter(r=>r.model===m.name)}));
+  for(let i=cards.length-1;i>0;i--){
+    const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  return cards;
+}
+function CreativeReview({cards,clear}) {
+  const h=React.createElement;
+  const [ratings,setRatings]=React.useState({});
+  const [revealed,reveal]=React.useState(false);
+  const scores=cards.map(({model,digest,rows},i)=>{
+    const dimensions=rows.flatMap(({index,status,fixtureHash})=>
+      creativeScenes[index][2].map(([name,weight])=>({name,weight,fixtureHash,status,
+        rating:status==="COMPLETED"?ratings[i+name]??null:null})));
+    const complete=dimensions.length===9 && dimensions.every(d=>d.rating!==null);
+    return {model,digest,dimensions,total:complete?dimensions.reduce((v,d)=>v+d.weight*d.rating,0)/4:null};
+  });
+  const ready=scores.every(s=>s.dimensions.every(d=>d.status!=="COMPLETED" || d.rating!==null));
+  function save() {
+    const a=document.createElement("a");
+    a.download="Vessie-creative-ratings.json";
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({version:"creative-v1",scores,
+      source:"human",authority:"NONE"},null,2)],{type:"application/json"}));
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  return h("div",null,
+    h("p",null,"Rate each cue from 0 (missed) through 2 (partial) to 4 (excellent). Reveal locks scores. Missing scenes receive no total."),
+    cards.map(({rows},i)=>h("section",{key:i},
+      h("strong",null,"Voice "+(i+1)+(revealed?" · "+scores[i].model+" · "+(scores[i].total===null?"Incomplete":scores[i].total+"/100"):"")),
+      rows.map(({index,reply,status})=>{
+        const [title,prompt,dimensions]=creativeScenes[index];
+        return h("div",{key:index},h("p",null,title+" · "+prompt),
+          status!=="COMPLETED"?h("p",null,"Unavailable"):h("div",null,
+            h("blockquote",{style:{whiteSpace:"pre-wrap",margin:8}},reply),
+            dimensions.map(([name,weight,cue])=>h("label",{key:name,style:{display:"block"}},
+              h("select",{disabled:revealed,value:ratings[i+name]??"",
+                onChange:e=>setRatings({...ratings,[i+name]:e.target.value===""?null:Number(e.target.value)})},
+                h("option",{value:""},"—"),[0,1,2,3,4].map(n=>h("option",{key:n,value:n},n))),
+              " "+name+" ("+weight+"%) · "+cue))));
+      }))),
+    revealed?h("button",{onClick:save},"Export ratings JSON"):
+      h("button",{disabled:!ready,onClick:()=>reveal(true)},"Lock ratings and reveal models"),
+    h("button",{onClick:clear},"Clear creative session"));
+}
+
 // The second task tests a specific answer, independent of the first schema exercise.
 const aptitudeQuestions=Object.freeze({
   utility:["Of jobs A=done, B=queued and C=done, which job is still queued? Return its letter.","B"],
@@ -11454,6 +11526,7 @@ function LocalTournament({url,models,stage}) {
   const [roles,setRoles]=React.useState(Object.keys(aptitudeQuestions));
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
+  const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
   const active=React.useRef(null);
   const base=url||"http://localhost:11434";
@@ -11464,7 +11537,7 @@ function LocalTournament({url,models,stage}) {
   const tasks=entries.length*roles.length*2;
   const key=JSON.stringify([base,entries.map(m=>[m.name,m.digest]),roles]);
   React.useEffect(()=>{
-    setReport(null);notify("");setBusy(false);
+    setCards(null);setReport(null);notify("");setBusy(false);
     return ()=>{active.current?.abort();active.current=null};
   },[key]);
 
@@ -11472,12 +11545,13 @@ function LocalTournament({url,models,stage}) {
     const pool=brainApprovedModelsState();
     return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
   }
-  async function run(apply=false) {
+  async function run(apply=false,creative=false) {
+    const tasks=creative?entries.length*creativeScenes.length:entries.length*roles.length*2;
     if(active.current || duplicate || entries.length<2 || !tasks) return;
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    if(!apply) setReport(null);
+    if(!apply) {setReport(null);setCards(null)}
     try {
       notify("Checking selected local models…");
       const inventory=await localFitInventory(base);
@@ -11508,20 +11582,33 @@ function LocalTournament({url,models,stage}) {
         notify("Staged "+assignments.length+" roles. Review thinking modes and Save Settings to keep them.");
         return;
       }
-      const scope=[inventory.base,entries.map(m=>m.name).join(", "),roles.join(", "),
+      const scope=[inventory.base,entries.map(m=>m.name).join(", "),creative?"Human creative review":roles.join(", "),
         tasks+" sequential trials · 768 output tokens each · up to 180 seconds per inference.",
-        "Two fixed prompts per role. GPU preflight may load or unload models. No chats or files.",
+        creative?"Three fictional prompts per model. GPU preflight may load or unload models. Responses shown for rating.":"Two fixed prompts per role. GPU preflight may load or unload models. No chats or files.",
         "Scoped grants and measurement receipts only. No automatic assignments."];
       if(!window.confirm(["Start local tournament?",...scope].join("\n"))) {notify("Cancelled before inference.");return}
       const results=[], session=activeVesselContextId()||"settings";
       let expires=Date.now()+600000;
-      for(const m of entries) for(const role of roles) for(const round of [0,1]) {
+      for(const m of entries) for(const role of creative?["utility"]:roles) for(const round of creative?creativeScenes.keys():[0,1]) {
         await fresh();
         if(Date.now()>=expires) {
           if(!window.confirm(["Continue remaining "+(tasks-results.length)+" trials for another ten minutes?",...scope].join("\n")))
             throw Error("Continuation declined. No recommendation.");
           expires=Date.now()+600000;
           await fresh();
+        }
+        if(creative) {
+          const grant=modelChallengeGrantCreate(role,m.name,m.name,session,false,round);
+          appendReceipt(grant);
+          notify("Recording voices · "+(results.length+1)+"/"+tasks);
+          const row={model:m.name,index:round,fixtureHash:grant.fixtureHash,status:"UNAVAILABLE"};
+          try {
+            row.reply=await creativeTrial(inventory.base,m,round,grant,signal);
+            row.status="COMPLETED";
+          } catch {signal.throwIfAborted()}
+          await fresh();
+          results.push(row);
+          continue;
         }
         const fixture=round?tournamentFixture(role):modelChallengerFixture(role);
         const grant=modelChallengeGrantCreate(role,m.name,m.name,session,round===1);
@@ -11539,6 +11626,11 @@ function LocalTournament({url,models,stage}) {
         await fresh();
         if(row.modelDigest!==m.digest) throw Error("Digest changed. Retest.");
         results.push(row);
+      }
+      if(creative) {
+        setCards(blindCards(entries,results));
+        notify("Rate the voices below. Settings unchanged.");
+        return;
       }
       const table=tournamentRanking(entries,roles,results,allowed);
       appendReceipt({receiptType:"LocalAptitudeTournament",createdAt:Date.now(),results,
@@ -11571,6 +11663,13 @@ function LocalTournament({url,models,stage}) {
     h("button",{disabled:busy,onClick:()=>choose(names)},"Select all local models"),
     h("button",{disabled:busy,onClick:()=>choose([])},"Clear selection"),
     h("div",{style:{maxHeight:175,overflow:"auto"}},names.length?checks(names,selected,choose):"Scan installed models first."),
+    h("details",null,
+      h("summary",null,"Personality and creative aptitude"),
+      h("p",null,"Uses selected models across three scenes, independent of chambers. "+entries.length*3+
+        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting a run clears review."),
+      h("details",null,h("summary",null,"Preview creative prompts"),creativeScenes.map(([title,prompt])=>h("p",{key:title},title+" · "+prompt))),
+      h("button",{disabled:busy||duplicate||entries.length<2,onClick:()=>run(false,true)},"Run blind creative review"),
+      cards && h(CreativeReview,{cards,clear:()=>{setCards(null);notify("")}})),
     h("fieldset",null,h("legend",null,"Chambers"),checks(Object.keys(aptitudeQuestions),roles,setRoles)),
     h("details",null,h("summary",null,"Inspect fixed prompts"),roles.map(role=>h("p",{key:role},
       role+" · "+modelChallengerFixture(role).user+" / "+tournamentFixture(role).user))),
