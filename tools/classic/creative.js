@@ -31,7 +31,7 @@ function blindCards(models,results) {
   }
   return cards;
 }
-function CreativeReview({cards,clear}) {
+function CreativeReview({cards,clear,lock,busy}) {
   const h=React.createElement;
   const [ratings,setRatings]=React.useState({});
   const [revealed,reveal]=React.useState(false);
@@ -66,6 +66,6 @@ function CreativeReview({cards,clear}) {
               " "+name+" ("+weight+"%) · "+cue))));
       }))),
     revealed?h("button",{onClick:save},"Export ratings JSON"):
-      h("button",{disabled:!ready,onClick:()=>reveal(true)},"Lock ratings and reveal models"),
-    h("button",{onClick:clear},"Clear creative session"));
+      h("button",{disabled:busy||!ready,onClick:()=>{lock(scores);reveal(true)}},"Lock ratings and reveal models"),
+    h("button",{disabled:busy,onClick:clear},"Clear creative session"));
 }

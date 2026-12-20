@@ -47,6 +47,9 @@ function LocalTournament({url,models,stage}) {
   const [roles,setRoles]=React.useState(Object.keys(aptitudeQuestions));
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
+  const [ratings,lock]=React.useState(null);
+  const [plans,preview]=React.useState(null);
+  function clearCreative(){setCards(null);lock(null);preview(null)}
   const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
   const active=React.useRef(null);
@@ -58,7 +61,7 @@ function LocalTournament({url,models,stage}) {
   const tasks=entries.length*roles.length*2;
   const key=JSON.stringify([base,entries.map(m=>[m.name,m.digest]),roles]);
   React.useEffect(()=>{
-    setCards(null);setReport(null);notify("");setBusy(false);
+    clearCreative();setReport(null);notify("");setBusy(false);
     return ()=>{active.current?.abort();active.current=null};
   },[key]);
 
@@ -66,13 +69,15 @@ function LocalTournament({url,models,stage}) {
     const pool=brainApprovedModelsState();
     return pool.initialized && pool.models.includes(name) && !chamberFitnessEligibility(name,role).excluded;
   }
-  async function run(apply=false,creative=false) {
+  async function run(apply=false,creative=false,compose=false) {
     const tasks=creative?entries.length*creativeScenes.length:entries.length*roles.length*2;
     if(active.current || duplicate || entries.length<2 || !tasks) return;
     const ctl=new AbortController(), signal=ctl.signal;
     active.current=ctl;
     setBusy(true);
-    if(!apply) {setReport(null);setCards(null)}
+    preview(null);
+    if(creative) clearCreative();
+    else if(!apply && !compose) setReport(null);
     try {
       notify("Checking selected local models…");
       const inventory=await localFitInventory(base);
@@ -91,6 +96,14 @@ function LocalTournament({url,models,stage}) {
         checkCache();
       }
       checkCache();
+      if(compose) {
+        if(!ratings || report?.key!==key) throw Error("Repeat both reviews.");
+        await fresh();
+        const technical=tournamentRanking(entries,roles,report.results,allowed);
+        preview(composeEnsembles(entries,technical,ratings));
+        notify("Ensemble preview refreshed. Settings unchanged.");
+        return;
+      }
       if(apply) {
         const assignments=report.table.filter(r=>r.pick);
         if(!assignments.length || report.key!==key) throw Error("Retest selection.");
@@ -187,10 +200,10 @@ function LocalTournament({url,models,stage}) {
     h("details",null,
       h("summary",null,"Personality and creative aptitude"),
       h("p",null,"Uses selected models across three scenes, independent of chambers. "+entries.length*3+
-        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting a run clears review."),
+        " trials · "+entries.length*3*768+" maximum output tokens. Human ratings only. Replies may give away identity. Changing selection or starting another creative review clears ratings."),
       h("details",null,h("summary",null,"Preview creative prompts"),creativeScenes.map(([title,prompt])=>h("p",{key:title},title+" · "+prompt))),
       h("button",{disabled:busy||duplicate||entries.length<2,onClick:()=>run(false,true)},"Run blind creative review"),
-      cards && h(CreativeReview,{cards,clear:()=>{setCards(null);notify("")}})),
+      cards && h(CreativeReview,{cards,lock,busy,clear:()=>{clearCreative();notify("")}})),
     h("fieldset",null,h("legend",null,"Chambers"),checks(Object.keys(aptitudeQuestions),roles,setRoles)),
     h("details",null,h("summary",null,"Inspect fixed prompts"),roles.map(role=>h("p",{key:role},
       role+" · "+modelChallengerFixture(role).user+" / "+tournamentFixture(role).user))),
@@ -198,7 +211,12 @@ function LocalTournament({url,models,stage}) {
     busy?h("button",{onClick:()=>active.current?.abort()},"Stop tournament"):
       h("button",{disabled:duplicate || entries.length<2 || !tasks,onClick:()=>run()},"Run tournament"),
     h("p",{role:"status"},message),
-    report && report.key===key && h("div",null,
+    h("details",{id:"ensemble-composer"},
+      h("summary",null,"Adaptive Ensemble Composer"),
+      h("p",null,"Run the tournament and lock blind ratings in either order with the same selection. Select all chambers for all four profiles. Preview rechecks local metadata only. No assignments or inference."),
+      h("button",{disabled:busy||!ratings||report?.key!==key,onClick:()=>run(false,false,true)},"Preview ensembles"),
+      plans && h(EnsemblePreview,{plans})),
+    report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
       report.table.map(r=>h("section",{key:r.role,style:{borderTop:"1px solid #567",paddingBlock:6}},
         h("strong",null,r.role+" · "+(r.pick||"No change")+" · "+r.reason),
