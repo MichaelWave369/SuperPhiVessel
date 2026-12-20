@@ -82,6 +82,11 @@ with sync_playwright() as pw:
         if(path!=="/api/chat")return metadata(url,opts);
         const body=JSON.parse(opts.body);
         inputs.push(body);
+        if(["creative","partial"].includes(scenario)){
+          if(scenario==="partial" && inputs.length===1) return Response.json({error:"unavailable"});
+          return Response.json({model:body.model,done:true,done_reason:"stop",eval_count:10,prompt_eval_count:90,
+            message:{role:"assistant",content:"fictional reply <img src=x>"}});
+        }
         if(scenario==="tourney"){
           const f=Object.keys(aptitudeQuestions).flatMap(r=>[modelChallengerFixture(r),tournamentFixture(r)])
             .find(f=>body.messages.at(-1).content.includes(f.user));
@@ -151,6 +156,34 @@ with sync_playwright() as pw:
     tour.get_by_text("Review team assignments").click(timeout=3000)
     tour.get_by_text("Staged 7 roles",exact=False).wait_for(timeout=3000)
     assert original_roles == page.evaluate("JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('vessel_ollama_role_')).sort())")
+    tour.get_by_text("Personality and creative aptitude").click()
+    creative = tour.get_by_text("Run blind creative review")
+    for mode in ["cancel","creative","partial"]:
+        page.evaluate("s=>{inputs=[];preview='';scenario=s}",mode)
+        creative.click(timeout=3000)
+        page.wait_for_function("!!preview",timeout=3000)
+        page.wait_for_function("!document.querySelector('#local-tournament button').disabled",timeout=10000)
+        if mode=="cancel":
+            assert page.evaluate("inputs.length")==0
+            continue
+        assert page.evaluate("inputs.length===6 && inputs.every(b=>b.messages.length===2 && b.options.num_predict===768)")
+        assert page.evaluate("inputs.slice(0,3).every((b,i)=>JSON.stringify(b.messages)===JSON.stringify(inputs[i+3].messages))")
+        reveal=tour.get_by_text("Lock ratings and reveal models")
+        assert reveal.is_disabled()
+        assert all(":" not in x for x in tour.locator("section strong").all_text_contents())
+        selectors=tour.locator("section select")
+        assert selectors.count()==(18 if mode=="creative" else 15)
+        for item in selectors.all():
+            item.select_option("4",timeout=3000)
+        reveal.click(timeout=3000)
+        assert selectors.first.is_disabled()
+        with page.expect_download(timeout=3000) as rating_file:
+            tour.get_by_text("Export ratings JSON").click()
+        ratings=json.loads(rating_file.value.path().read_text())
+        assert "fictional reply" not in json.dumps(ratings)
+        assert {s["total"] for s in ratings["scores"]}==({100} if mode=="creative" else {None,100})
+        tour.get_by_text("Clear creative session").click()
+        assert tour.locator("blockquote").count()==0
     page.evaluate("scenario='roster'")
     page.get_by_text("SCAN INSTALLED MODELS",exact=True).click(timeout=3000)
     tour.get_by_text("PhiMadaPrime · WaveLab roster").click()
