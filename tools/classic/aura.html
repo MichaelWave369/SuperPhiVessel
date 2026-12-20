@@ -2,6 +2,8 @@
 (() => {
   "use strict";
   /* STREAM */
+  /* CFD */
+  let background=false;
   const roles = ["Chief Architect","Research Scientist","Mathematician","CUDA Engineer","CPU Engineer","OpenCL Engineer","NPU Engineer","Memory Engineer","Model Engineer","Software Engineer","Verification Engineer","Guardian"];
   const branches = [
     ["Hunter · XI", "Observer only · GET boundary"],
@@ -31,12 +33,19 @@
       #details p{margin:7px 0} b,output{color:#84e5ca}
       progress{display:block;width:100%;accent-color:#84e5ca}
       @media(max-width:680px){main{grid-template-columns:1fr}svg{max-height:30vh}dialog{padding:12px}}
+      canvas{display:block;width:min(100%,45vh);margin:8px auto;border:1px solid #385267;border-radius:10px}
+      .wide{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:8px}
+      .wide header,.wide nav,.wide article,.wide #legend,.wide #events{display:none}
+      .wide main{display:block}.wide canvas{width:min(94vw,calc(100dvh - 112px))}
     </style>
     <button id="open">Φ Aura</button>
     <dialog aria-label="Phi Aura">
       <header><h2>Φ Aura · Field Constellation</h2><button id="close">Close</button></header>
-      <nav><button>Systems</button><button>Garden</button><button>Workforce</button><button>PhiStream</button><button>XI Office</button></nav>
-      <main><figure><svg viewBox="-210 -210 420 420" aria-label="Classic systems grouped by family"></svg>
+      <nav><button>Systems</button><button>Garden</button><button>Workforce</button><button>PhiStream</button><button>XI Office</button><button>CFD Field</button></nav>
+      <main><figure><div id="stage" hidden>
+          <b id="badge"></b><canvas width="640" height="640" aria-label="CFD procedural signal field"></canvas>
+          <button id="pause">Pause</button> <button id="expand">Expand</button>
+        </div><svg viewBox="-210 -210 420 420" aria-label="Classic systems grouped by family"></svg>
         <small id="legend"></small><br><output id="events"></output></figure>
         <article><div id="controls"></div><div id="details"></div></article>
       </main>
@@ -91,13 +100,16 @@
     row("Location",item.where);
     row("Authority",item.authority);
   }
-  function show(tab, id="dreamer") {
+  function show(tab, id="dreamer", historical=null) {
+    field?.stop();
+    field=null;
     generation++;
     root.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",tab===i));
     const controls = $("#controls"), details = $("#details");
     controls.replaceChildren();
     details.replaceChildren();
     draw();
+    if (tab===5) {field=mountField(historical);return}
     if (tab===0 || tab===1) {
       const garden = ["dreamer","translator","builder","ledger","ael","canvas","replay"];
       const rows = tab ? garden.map(k=>items.find(x=>x.id===k)) : items;
@@ -127,14 +139,24 @@
           const data=await readStream(file);
           if(request!==generation) return;
           row("Captured",data.when);
+          const readings=[];
           for(const [label,free,total] of [["RAM",data.ram,data.total],["CUDA",data.cuda,data.vram]]) {
             if(free===null){row(label,"No reading");continue}
             const percent=100*free/total;
+            readings.push({
+              id:"snapshot-"+label,kind:"metric",source:"PhiStream import",
+              label:label+" available "+percent.toFixed(1)+"%",at:data.when,
+              intensity:free/total,provenance:"UNKNOWN"
+            });
             row(label,percent.toFixed(1)+"% available");
             const bar=document.createElement("progress");
             bar.max=100; bar.value=percent; bar.setAttribute("aria-label",label+" available");
             details.append(bar);
           }
+          const inspect=document.createElement("button");
+          inspect.textContent="Show in CFD";
+          inspect.onclick=()=>show(5,undefined,readings.filter(validateSignal));
+          details.append(inspect);
         } catch {
           if(request===generation) row("Rejected","Expected a valid PhiStream V1 file up to 256 KiB.");
         }
@@ -147,14 +169,20 @@
   root.querySelectorAll("nav button").forEach((b,i)=>b.onclick=()=>show(i));
   $("#open").onclick=()=>{
     items=window.PhiSystemMap.snapshot().items;
-    show(0);
+    show(background ? 5 : 0);
+    background=false;
+    $("#open").textContent="Φ Aura";
     dialog.showModal();
+    if(unsubscribe) return;
     events=0;
     const update=()=>$("#events").textContent="Local events this session · "+events;
     update();
-    unsubscribe=window.PhiEventFabric.on("*",()=>{
+    unsubscribe=window.PhiEventFabric.on("*",event=>{
+      observe(event);
       events++;
       update();
+      if(background){$("#open").textContent="Φ Aura · observing "+events;return}
+      if(field) return;
       const pulse = $("#pulse");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !pulse.getAnimations().length)
         pulse.animate([{opacity:.65},{opacity:.1}],{duration:750});
@@ -163,7 +191,15 @@
   $("#close").onclick=()=>dialog.close();
   dialog.onclose=()=>{
     generation++;
-    unsubscribe?.();
+    field?.stop();
+    field=null;
+    if(background) $("#open").textContent="Φ Aura · observing "+events;
+    else {
+      unsubscribe?.();
+      unsubscribe=null;
+      trace.length=0;
+      sequence=0;
+    }
     items=[];
     $("#controls").replaceChildren();
     $("#details").replaceChildren();

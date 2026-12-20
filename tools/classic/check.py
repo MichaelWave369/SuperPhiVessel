@@ -28,6 +28,62 @@ with sync_playwright() as pw:
     initial = event_count()
     page.evaluate("() => {window.PhiEventFabric.emit('aura.test', {})}")
     assert event_count() == initial + 1
+    def open_field():
+        panel.get_by_text("CFD Field", exact=True).click()
+    open_field()
+    canvas = panel.locator("canvas")
+    def pixels():
+        return canvas.evaluate("el => el.toDataURL()")
+    def emit():
+        page.evaluate("""() => {PhiEventFabric.emit('model.failure',
+            {metadata:{note:'private-value'},modelId:'private-value'})}""")
+    panel.locator("#pause").click()
+    before = pixels()
+    panel.locator("#rings").click()
+    assert pixels() != before
+    panel.locator("#rings").click()
+    emit()
+    assert pixels() == before
+    panel.locator("#pause").click()
+    emit()
+    assert "Model failure" in panel.inner_text() and "private-value" not in panel.inner_text()
+    panel.locator("#source").select_option("demo")
+    assert "SIMULATED" in panel.inner_text()
+    emit()
+    assert "Model failure" not in panel.inner_text()
+    panel.locator("#step").click()
+    assert "Synthetic relationships" in panel.inner_text()
+    panel.locator("#geometry").select_option("nested")
+    panel.locator("#expand").click()
+    panel.locator("#expand").click()
+    panel.locator("#minimize").click()
+    page.locator("#open").filter(has_text="observing").wait_for(timeout=3000)
+    page.evaluate("() => {PhiEventFabric.emit('dreamer.discovery',{})}")
+    page.locator("#open").click()
+    assert "Discovery" in panel.inner_text()
+    panel.locator("#pause").click()
+    panel.locator("#source").select_option("review")
+    captured = panel.locator("#details").inner_text()
+    emit()
+    assert captured == panel.locator("#details").inner_text()
+    page.evaluate("() => {for(let i=0;i<72;i++)PhiEventFabric.emit('model.failure',{})}")
+    panel.locator("#source").select_option("live")
+    panel.locator("#source").select_option("review")
+    assert "Model failure" in panel.inner_text()
+    panel.locator("#close").click()
+    page.locator("#open").click()
+    open_field()
+    assert "Waiting" in panel.inner_text()
+    page.emulate_media(reduced_motion="reduce")
+    panel.get_by_text("Systems", exact=True).click()
+    open_field()
+    assert panel.locator("#pause").inner_text() == "Resume"
+    before = pixels()
+    emit()
+    panel.locator("#source").select_option("review")
+    assert pixels() != before
+    page.emulate_media(reduced_motion="no-preference")
+    panel.get_by_text("Systems", exact=True).click()
     assert panel.locator("circle[data-id]").count() == 79
     panel.locator('[data-id="quantum"]').click()
     assert panel.locator("select").input_value() == "quantum"
@@ -48,6 +104,9 @@ with sync_playwright() as pw:
                                                     buffer=json.dumps(fixture).encode()))
     upload()
     panel.get_by_text("25.0% available", exact=False).last.wait_for(timeout=3000)
+    panel.get_by_text("Show in CFD", exact=True).click()
+    assert "UNKNOWN" in panel.inner_text() and "RAM available 25.0%" in panel.inner_text()
+    panel.get_by_text("PhiStream", exact=True).click()
     fixture["ram"]["available_bytes"] = 9000
     upload()
     panel.get_by_text("Rejected", exact=False).last.wait_for(timeout=3000)

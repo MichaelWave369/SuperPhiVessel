@@ -22,7 +22,19 @@ Open the generated file and select **Φ Aura** at the lower left. Close or press
 
 - Garden groups seven existing instruments for inspection. No pipeline is executed.
 - Workforce lists the twelve mission roles from PhiMadaPrime. Shift grouping is for display. No staffing or worker availability is inferred.
-- PhiStream reads one selected hardware V1 JSON file locally. It shows historical available memory percentages and capture time. Switching tabs or closing discards the display. The reader is adapted from PhiMadaPrime src/phistream.mjs and the role names come from src/mission.mjs at c1fac41bdc6a3813e4da1bd86f7a0b3b1b92aef8.
+- PhiStream reads one selected hardware V1 JSON file locally. It shows historical available memory percentages and capture time. Switching tabs or closing discards the display unless you explicitly send the readings to CFD for that visit. The reader is adapted from PhiMadaPrime src/phistream.mjs and the role names come from src/mission.mjs at c1fac41bdc6a3813e4da1bd86f7a0b3b1b92aef8.
 - XI Office is a proposed directory. It has no endpoints, credentials, enrollment or dispatch. The secondary PC entry is intentionally generic.
 
 The panel belongs to the generated offline file only. The canonical HTML, external services and hosted interfaces remain separate. Run the regression check above to exercise all five tabs, a synthetic event, snapshot rejection, mobile width and dismissal.
+
+## Φ Aura → CFD Field · Phase 2B
+
+Select **CFD Field** to see 1,800 procedural dots. Choose a geometry and zoom, toggle the fixed 79-system overlay, or use Expand for a larger square. Exit field restores the panel. The Systems tab remains the interactive catalog. The renderer uses the Canvas path and the original CFD geometry, signal validator and demo records from [CFD v0.8](https://github.com/MichaelWave369/CFD/tree/a690f3ce510cd8190b7ff5ceca5499a298e0c068/src/lib). The two modules and MIT license are pinned under vendor/cfd. The build strips module export prefixes for the self-contained classic script.
+
+- **Observed** counts local Event Fabric notifications only. Baseline motion is decorative. Bright ripples encode an illustrative intensity of 0.45 for ordinary events, 0.75 for high priority and 1 for critical or recognized failures. The timestamp is reception time. A notification cannot establish that its underlying claim is true.
+- **Observe while I work** dismisses the dialog with an explicit observing indicator. Return through Φ Aura. Close or Escape stops observation and discards the session. Only the last 72 normalized records remain in memory during observation. The adapter drops payloads, external identifiers and arbitrary labels. No export or persistence is added.
+- **Review** takes a frozen copy of that window on selection. Next signal advances one record at a time, with a fixed pose for each index when paused. Select another source and return to refresh. This is a step-through view without original timing or execution.
+- **Simulated** uses CFD examples only. Pause freezes animation and live presentation while the counter continues. Reduced motion starts paused. Explicit controls still redraw.
+- **PhiStream → Show in CFD** carries the selected file's available RAM and optional CUDA fractions into a separate historical source for that visit. UNKNOWN denotes unverified input. Returning to another tab discards these readings.
+
+The original CFD application and WebGL fullscreen experience are unchanged. This adapter adds no audio, endpoints, workers, device permissions or remote telemetry.
