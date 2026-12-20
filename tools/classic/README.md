@@ -37,4 +37,14 @@ Select **CFD Field** to see 1,800 procedural dots. Choose a geometry and zoom, t
 - **Simulated** uses CFD examples only. Pause freezes animation and live presentation while the counter continues. Reduced motion starts paused. Explicit controls still redraw.
 - **PhiStream → Show in CFD** carries the selected file's available RAM and optional CUDA fractions into a separate historical source for that visit. UNKNOWN denotes unverified input. Returning to another tab discards these readings.
 
-The original CFD application and WebGL fullscreen experience are unchanged. This adapter adds no audio, endpoints, workers, device permissions or remote telemetry.
+The original CFD application and WebGL fullscreen experience are unchanged. Phase 2B adds no audio, endpoints, workers, device permissions or remote telemetry.
+
+## Phase 2C · Musical field
+
+Open the generated offline Classic file. Enable Classic SFX in normal mode with an audible theme, ambient level and master volume. In **Φ Aura → CFD Field**, select **Simulated · CFD demo**, then **Music on**. If reduced motion starts the field paused, choose Resume first. Music starts off on every visit. The instrument reads Classic settings without changing them.
+
+The demo advances the four example signals on quarter notes at 120 BPM. A 72-sixteenth-note cycle takes nine seconds. Fibonacci residues modulo nine repeat every 24 steps. Each group of 24 shifts the melody by three scale positions. Signal intensity offsets the pitch within a D minor pentatonic collection and shapes the gain. These are artistic mappings.
+
+Observed mode waits for new local events. Each 125 ms slot uses the latest pending signal, with a rest taking precedence for warnings. Visual feedback remains immediate. Review and historical modes play the selected signal once on activation and respond to Next signal. Playback uses the browser audio clock and animation frames. Busy frames can skip beats. It is not a sample-accurate transport.
+
+Pause, changing sources, leaving the field, background observation, hiding the document or muting Classic releases the audio context. Critical alerts remain under Classic's own audio policy. The field sends no events back and saves no audio or preferences.

@@ -49,6 +49,49 @@ with sync_playwright() as pw:
     assert "Model failure" in panel.inner_text() and "private-value" not in panel.inner_text()
     panel.locator("#source").select_option("demo")
     assert "SIMULATED" in panel.inner_text()
+    music = panel.locator("#music")
+    score = panel.locator("#score")
+    assert music.get_attribute("aria-pressed") == "false"
+    music.click()
+    assert "Enable Classic SFX" in score.inner_text()
+    # Observe real Web Audio graph creation in this disposable test profile.
+    page.evaluate("""() => {
+        window.originalAEL = PhiAEL.settings();
+        window.notes = [];
+        const create = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function(...args) {
+            const osc = create.apply(this,args);
+            notes.push(osc);
+            return osc;
+        };
+        PhiAEL.saveSettings({enabled:true, muted:false, mode:'normal'});
+    }""")
+    music.click()
+    page.wait_for_function("notes.length >= 2", timeout=4000)
+    assert page.evaluate("notes.slice(0,2).every(n=>n.frequency.value>290 && n.frequency.value<900)")
+    assert "Step" in score.inner_text()
+    page.wait_for_function("notes.length >= 19", timeout=12000)
+    assert page.evaluate("notes[0].frequency.value===notes[18].frequency.value")
+    assert page.evaluate("notes[0].context.currentTime >= 8.9")
+    page.evaluate("PhiAEL.saveSettings({muted:true})")
+    page.wait_for_function("notes[0].context.state==='closed'")
+    assert music.get_attribute("aria-pressed") == "false"
+    page.evaluate("PhiAEL.saveSettings({muted:false})")
+    panel.locator("#source").select_option("live")
+    music.click()
+    page.evaluate("() => {PhiEventFabric.emit('aura.test',{})}")
+    page.wait_for_function("notes.at(-1).context.state==='running'", timeout=3000)
+    page.evaluate("() => {PhiEventFabric.emit('aura.test',{priority:'critical'})}")
+    score.filter(has_text="Rest").wait_for(timeout=2500)
+    panel.locator("#pause").click()
+    page.wait_for_function("notes.at(-1).context.state==='closed'")
+    assert music.is_disabled()
+    panel.locator("#pause").click()
+    music.click()
+    panel.locator("#source").select_option("demo")
+    assert music.get_attribute("aria-pressed") == "false"
+    page.evaluate("PhiAEL.saveSettings(originalAEL)")
+    panel.locator("#source").select_option("demo")
     emit()
     assert "Model failure" not in panel.inner_text()
     panel.locator("#step").click()
