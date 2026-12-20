@@ -53,6 +53,7 @@ function wyldStation(container, current, restore, audition) {
     <label>Saved seeds<select id="seeds"></select></label>
     <button id="recall">Recall</button> <button id="cross">Cross with selected &amp; save</button>
     <p id="ancestry"></p><p id="wyldStatus" role="status"></p>
+    <details id="team"></details>
     <details id="evolution"></details>
     <details id="family"></details>
     <button id="backup">Backup JSON</button> <button id="clearSeeds">Clear local garden</button>
@@ -75,7 +76,12 @@ function wyldStation(container, current, restore, audition) {
     recall(nodes.length-1);
     status.textContent="Saved suggestion #"+nodes.length+" · "+recipe.path;
   });
-  list.onchange=()=>suggest(nodes,list.selectedIndex);
+  const preview=seedTeam(find("team"),audition);
+  function selectionChanged(){
+    suggest(nodes,list.selectedIndex);
+    preview(nodes[list.selectedIndex]);
+  }
+  list.onchange=selectionChanged;
   function write(next) {
     if(next.length>WYLD_LIMIT) throw Error("Garden full. Back up before clearing.");
     const value=JSON.stringify({version:1,nodes:next});
@@ -108,14 +114,14 @@ function wyldStation(container, current, restore, audition) {
     tree.rebuild(nodes);
     list.replaceChildren();
     nodes.forEach((n,i)=>list.add(new Option("#"+(i+1)+" · "+n.path+" · "+n.op+" · "+n.mode,i)));
-    suggest(nodes,list.selectedIndex);
+    selectionChanged();
     update();
   }
   function recall(id) {
     tree.choose(id,true);
     anchor=id;
     list.value=String(id);
-    suggest(nodes,id);
+    selectionChanged();
     restore(nodes[id]);
     status.textContent="Recalled #"+(id+1)+" · music off";
   }

@@ -200,6 +200,27 @@ with sync_playwright() as pw:
     panel.locator("#seeds").select_option("0")
     panel.locator("#cross").click()
     assert panel.locator("#lineage").inner_text() == "369 › 2 › 1"
+    team = panel.locator("#team")
+    previous = page.evaluate("localStorage.getItem('phi369.wyld.v1')")
+    team.locator("summary").click()
+    if team.evaluate("el=>el.open"):
+        team.locator(".plan p").first.wait_for(timeout=2500)
+    assert "PASS · authority NONE" in team.inner_text(), team.inner_text()
+    assert "Path 21" in team.inner_text()
+    assert "Rotate chords left → Transpose up a fifth" in team.inner_text()
+    with page.expect_download(timeout=3000) as variation:
+        team.get_by_text("Save variation JSON").click()
+    variation_data = json.loads(variation.value.path().read_bytes())
+    assert variation_data["title"] == "Team 21"
+    assert "vessel" not in json.dumps(variation_data).lower()
+    panel.locator("#seeds").select_option("0")
+    assert "Path 1" in team.inner_text() and "Rotate chords left" not in team.inner_text()
+    assert panel.locator("#lineage").inner_text() == "369 › 2 › 1"
+    assert page.evaluate("localStorage.getItem('phi369.wyld.v1')") == previous
+    panel.locator("#seeds").select_option("2")
+    team.locator("summary").click()
+    if team.evaluate("el=>el.open"):
+        team.locator(".plan p").first.wait_for(timeout=2500)
     tree = panel.locator("#family")
     tree.locator("summary").click()
     assert tree.locator("#grove > div").count() == 3
