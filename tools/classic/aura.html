@@ -19,7 +19,9 @@
       dialog,button,select,input{font:14px/1.5 system-ui;color:#e2f7f1;background:#091722}
       button,select,input{border:1px solid #355264;padding:7px 12px;border-radius:7px;cursor:pointer}
       button:hover,button[aria-pressed=true],button:focus-visible{background:#183c42;border-color:#71eed1}
-      #open{position:fixed;left:12px;bottom:36px;z-index:2147483600;color:#8cf1d6;box-shadow:0 4px 18px #0007}
+      #vessie-dock{position:fixed;left:12px;bottom:36px;z-index:2147483600;display:flex;gap:5px;max-width:calc(100vw - 24px)}
+      #open,#command-launch{color:#8cf1d6;box-shadow:0 4px 18px #0007}
+      #command-launch{color:#ffe0a3;border-color:#91794d;white-space:nowrap}
       dialog{width:min(1010px,96vw);max-height:90dvh;border:1px solid #416270;border-radius:16px;padding:20px}
       dialog::backdrop{background:#020910cd}
       header,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -52,7 +54,7 @@
       .swatches{display:flex;height:9px;margin:9px 0;border-radius:4px;overflow:hidden}
       .swatches span{flex:1}
     </style>
-    <button id="open">Φ Aura</button>
+    <div id="vessie-dock"><button id="open">Φ Aura</button><button id="command-launch" aria-keyshortcuts="Alt+Shift+V">Φ Command</button></div>
     <dialog aria-label="Phi Aura">
       <header><h2>Φ Aura · Field Constellation</h2><button id="close">Close</button></header>
       <nav><button>Systems</button><button>Garden</button><button>Workforce</button><button>PhiStream</button><button>XI Office</button><button>CFD Field</button></nav>
@@ -202,6 +204,26 @@
         pulse.animate([{opacity:.65},{opacity:.1}],{duration:750});
     });
   };
+  $("#command-launch").onclick=()=>window.dispatchEvent(new Event("vessie-command"));
+  window.addEventListener("vessie-field",event=>{
+    const id=event.detail;
+    const tab={systems:0,stream:3,xi:4,field:5,garden:5,family:5,evolution:5}[id];
+    if(!Number.isInteger(tab) || dialog.open) return;
+    $("#open").click();
+    show(tab);
+    if(["garden","family","evolution"].includes(id)){
+      $("#garden").open=true;
+      const target=$("#"+id);
+      if(target.hidden){
+        $("#wyldStatus").textContent="Choose +1, +2 or +3, then Checkpoint to start your family tree.";
+        $("[data-child]").focus();
+        return;
+      }
+      target.open=true;
+      target.querySelector("summary")?.focus();
+      target.scrollIntoView({block:"nearest"});
+    }
+  });
   $("#close").onclick=()=>dialog.close();
   dialog.onclose=()=>{
     generation++;

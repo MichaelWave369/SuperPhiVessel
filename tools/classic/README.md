@@ -379,3 +379,29 @@ Repeating a restore creates another independent collection. No existing
 version is overwritten. The browser writes the collection in one operation.
 If space runs out the previous collection remains. Only restore trusted
 files. Structural checks cannot establish who created the file.
+
+## Phase 2V · Vessie Command
+
+Use **Φ Command** beside Φ Aura or **Alt + Shift + V**. Search by name or
+filter by category. Enter opens a single matching result. Escape dismisses
+the menu. Choose a destination to open the existing panel. Project lineage
+needs one saved version and comparison needs two. Without those versions
+both shortcuts open Living Project Memory. Save work before leaving Settings.
+
+### First WaveLab check
+
+1. Start local Ollama and open the repository HTML directly. The older
+   sealed release does not include this launcher.
+2. Select **Φ Command → Check local models**. The check uses the saved
+   loopback endpoint. It reads tags and model metadata and rechecks digests.
+   It does not benchmark, change the approved pool or assign roles. Expand
+   the tag list to check the model names. Browser access restrictions can
+   prevent this check even with a running server.
+3. Choose **Open setup** and **Scan installed models** to populate the
+   existing catalog. Auto-Configure is separate and changes routing on approval.
+4. Reopen **Φ Command → Compare two models**. Choose two local models and
+   one chamber. Review the fixed task before approving inference. Leave
+   staging and saving alone for a measurement-only run.
+
+Run `python tools/classic/check_command.py` with the same Chromium setup
+as the other checks. This uses simulated inventory and no model hardware.

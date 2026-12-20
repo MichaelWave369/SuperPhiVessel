@@ -69,6 +69,8 @@ def build():
         raise ValueError("Project memory differs from source")
     if html.count((HERE / "confluence.js").read_text(encoding="utf-8")) != 1:
         raise ValueError("Project confluence differs from source")
+    if html.count((HERE / "command.js").read_text(encoding="utf-8")) != 1:
+        raise ValueError("Command interface differs from source")
     if html.count(expected) != 1:
         raise ValueError("Inline Aura modules differ from tools/classic")
     return ROOT / runtime["path"]
