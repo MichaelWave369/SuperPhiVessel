@@ -250,6 +250,20 @@ with sync_playwright() as pw:
     restore_backup(archive)
     panel.locator("#wyldStatus").filter(has_text="Restored 3").wait_for(timeout=3000)
     assert panel.locator("#restoreSeeds").is_disabled()
+    ideas = panel.locator("#evolution")
+    ideas.locator("summary").click()
+    panel.locator("#seeds").select_option("2")
+    assert ideas.locator(".ideas section").count() == 3
+    previous = page.evaluate("localStorage.getItem('phi369.wyld.v1')")
+    ideas.locator("select").select_option("explore")
+    assert page.evaluate("localStorage.getItem('phi369.wyld.v1')") == previous
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
+    proposal = ideas.locator(".ideas section").first
+    expected_path = proposal.locator("b").inner_text().split()[0]
+    proposal.get_by_text("Save & recall",exact=False).click()
+    updated = page.evaluate("JSON.parse(localStorage.getItem('phi369.wyld.v1')).nodes")
+    assert len(updated)==4 and updated[-1]["path"]==expected_path and updated[-1]["parents"][0]==2
+    assert updated[:3] == json.loads(previous)["nodes"]
     page.keyboard.press("Escape")
     panel.wait_for(state="hidden")
     results = page.evaluate("""async () => {

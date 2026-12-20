@@ -95,3 +95,13 @@ Choose a seed, select **Pin for comparison**, then browse another seed. Cards sh
 **Listen** replaces field music with a two-second preview of four equally spaced chords. Enable Classic SFX in normal mode with nonzero master and ambient volume, and resume the field first. Selecting another Listen button replaces the preview. Stop preview, Pause, mute or leave the field to stop it. Playback stays off afterwards. The preview compresses the progression for comparison. Exported chord durations remain unchanged.
 
 Run the Phase 2E checks for generation and family links, mobile layout, preview switching and cleanup. No archive migration is required.
+
+## Phase 2G · Garden Evolution
+
+In Wyld Station, choose a saved seed in **Saved seeds**, then open **Garden Evolution**. The saved selection is the first parent, independent of the active field. Listen to a proposed progression or choose **Save & recall** to append one checkpoint using that parent's geometry and zoom. Only saving changes the archive. Suggestions disappear when you leave the field.
+
+Candidates include the next mutation, three children within the 12-level limit, and valid crosses with other saved paths. Existing paths are excluded. For duplicate recipes yielding one path the first wins, in mutation, child and then archive order. Up to three suggestions are shown.
+
+The preference score combines shared pitch classes at corresponding chord positions (out of 16), changed chord labels (out of four), and distance to the nearest saved path (mismatched digits including missing positions, divided by the longer length). Balanced weights these 40/30/30 percent, Keep shared tones 80/10/10 and Explore distant paths 10/35/55. Ties use path order. These are creative preferences, with no claim of objective musical quality or measured performance.
+
+Run `node tools/classic/evolution.test.mjs` for ranking and ancestry checks. The offline browser check covers preference changes and explicit save. The published .54.12 release predates this feature. Use the repository HTML for this revision.
