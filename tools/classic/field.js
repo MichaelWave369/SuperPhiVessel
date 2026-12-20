@@ -44,6 +44,7 @@ function mountField(historical) {
       <button id="root">Root</button>
       <p id="harmony"></p><button id="export">Save PhiChord JSON</button>
       <p><small>Choose a child, then Music on. Returning to the same path recreates its score and colors. Export saves chords only.</small></p>
+      <section id="wyld"></section>
     </details>
     <label>Geometry<select id="geometry"></select></label>
     <label>Zoom<input id="zoom" type="range" min="0.5" max="3" value="1" step=".05"></label>
@@ -62,6 +63,13 @@ function mountField(historical) {
   $("#legend").textContent = "CFD · Fuzzy Dots / Canvas 2D";
   const original = ["#78ebdc","#90c7ff","#d4a7ff","#ffc5a0","#f4e896","#aff3ab"];
   let palette=original, path="", branch=null;
+  const updateStation=wyldStation($("#wyld"),
+    ()=>({path,mode,zoom:Number($("#zoom").value)}),
+    saved=>{
+      geometry.value=saved.mode;
+      $("#zoom").value=saved.zoom;
+      visit(saved.path);
+    });
   function visit(next) {
     voice.silence();
     path=next;
@@ -74,6 +82,7 @@ function mountField(historical) {
     time=0;
     age=2;
     geometry.onchange();
+    updateStation();
   }
   root.querySelectorAll("[data-child]").forEach(b=>b.onclick=()=>visit(path+b.dataset.child));
   $("#parent").onclick=()=>visit(path.slice(0,-1));

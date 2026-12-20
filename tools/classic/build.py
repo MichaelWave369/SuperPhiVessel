@@ -50,6 +50,7 @@ def build():
     sources.extend(["const PhiChord = (()=>{", re.sub(r"^export ", "", chord, flags=re.MULTILINE),
                     "return {chord, diatonic, fresh, validate, label, voicing};})();"])
     sources.append((HERE / "garden.js").read_text(encoding="utf-8"))
+    sources.append((HERE / "wyld.js").read_text(encoding="utf-8"))
     sources.append((HERE / "music.js").read_text(encoding="utf-8"))
     sources.append((HERE / "field.js").read_text(encoding="utf-8"))
     if panel.count("/* CFD */") != 1:
