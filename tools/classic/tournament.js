@@ -48,6 +48,7 @@ function LocalTournament({url,models,stage}) {
   const [message,notify]=React.useState("");
   const [busy,setBusy]=React.useState(false);
   const [ratings,lock]=React.useState(null);
+  const memory=useEnsembleMemory();
   const [sessionReview,showReview]=React.useState(null);
   const [plans,preview]=React.useState(null);
   function clearCreative(){showReview(null);setCards(null);lock(null);preview(null)}
@@ -232,6 +233,7 @@ function LocalTournament({url,models,stage}) {
     busy?h("button",{onClick:()=>active.current?.abort()},"Stop tournament"):
       h("button",{disabled:duplicate || entries.length<2 || !tasks,onClick:()=>run()},"Run tournament"),
     h("p",{role:"status"},message),
+    h(EnsembleMemory,{memory}),
     h("details",{id:"ensemble-composer"},
       h("summary",null,"Adaptive Ensemble Composer"),
       h("p",null,"Run the tournament and lock blind ratings in either order with the same selection. Select all chambers for all four profiles. Preview rechecks local metadata only. No assignments or inference."),
@@ -242,7 +244,7 @@ function LocalTournament({url,models,stage}) {
         h("p",null,"Choose a suggested pair for four local calls. Starting another run clears the review."),
         plans.flatMap(({profile,pairs})=>pairs.map(pair=>h("button",{key:JSON.stringify([profile,pair]),disabled:busy,
           onClick:()=>run(false,false,true,{profile,pair})},"Rehearse "+profile+" · "+pair.map(s=>s.name).join(" + ")))),
-        sessionReview && h(RehearsalReview,{session:sessionReview,clear:()=>{showReview(null);notify("")}}))),
+        sessionReview && h(RehearsalReview,{session:sessionReview,memory,clear:()=>{showReview(null);notify("")}}))),
     report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),
       report.table.map(r=>h("section",{key:r.role,style:{borderTop:"1px solid #567",paddingBlock:6}},

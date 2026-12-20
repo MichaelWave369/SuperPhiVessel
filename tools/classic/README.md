@@ -219,3 +219,25 @@ follow from the rating.
 Export before starting another run or preview. The JSON includes model
 names, digests, grant IDs, fixture hashes, scores and outcome. Drafts and
 critique are excluded. Clearing a review leaves local grant receipts intact.
+
+## Phase 2N · Ensemble Memory
+
+After locking rehearsal ratings, choose **Remember result** to save one
+comparison. Open **Service → Models → Local aptitude tournament → Ensemble
+Memory** to review saved trials, export JSON or clear the history. You can
+review history without another model scan. Clearing a rehearsal leaves saved
+history intact. Clearing history requires confirmation and leaves separate
+grant receipts and exported files intact.
+
+The latest 200 saved trials share one browser storage key. Changing browsers,
+moving a local HTML file or clearing site data can make history unavailable.
+Export before moving or updating the file. Exports contain timestamps, grant
+IDs, profiles, ordered model names, digests, roles and scores. Keep them
+private. Drafts and critiques are excluded. Unreadable history blocks new
+saves until recovered or explicitly cleared.
+
+Each group uses a fixed rehearsal-v1 profile and ordered lead and partner
+identities. A win means you rated the revision above both solo answers.
+A tie matches the best solo. Mean change averages the signed differences.
+These are personal preferences among manually saved trials. They do not
+measure general compatibility or influence automatic assignments.
