@@ -223,6 +223,16 @@ with sync_playwright() as pw:
                 review.get_by_text("Export rehearsal ratings").click()
             evidence=saved.value.path().read_text()
             assert "take7" not in evidence and json.loads(evidence)["outcome"]["delta"]==2
+            assert page.evaluate("readEnsembleMemory().length")==0
+            review.get_by_text("Remember result").click(timeout=3000)
+            assert review.get_by_text("Remembered",exact=True).is_disabled()
+            history=tour.locator("#ensemble-memory")
+            history.locator(":scope > summary").click()
+            with page.expect_download(timeout=3000) as archive:
+                history.get_by_text("Export ensemble history").click()
+            saved_rows=archive.value.path().read_text()
+            assert "take7" not in saved_rows and "take9" not in saved_rows
+            assert json.loads(saved_rows)["rows"][0]["scores"]==[2,2,4]
             review.get_by_text("Clear rehearsal").click()
             page.evaluate("scenario='hold'")
             rehearse.click()
@@ -273,6 +283,19 @@ with sync_playwright() as pw:
     assert "Excluded by Chamber Fitness" in team.inner_text()
     assert previous_calls == page.evaluate("calls.length")
     assert set(page.evaluate("calls"))=={"/api/tags","/api/ps","/api/show"}
+    page.reload()
+    page.locator('button[title="SERVICE · settings and service bay"]').evaluate("(el)=>el.click()")
+    page.get_by_text("◈ Models",exact=True).click(timeout=4000)
+    tour.locator(":scope > summary").click(timeout=4000)
+    history.locator(":scope > summary").click(timeout=3000)
+    history.locator("details summary").click(timeout=3000)
+    assert "mean change 2.00" in history.inner_text()
+    page.evaluate("window.confirm=()=>false")
+    history.get_by_text("Clear ensemble history").click(timeout=3000)
+    assert page.evaluate("readEnsembleMemory().length")==1
+    page.evaluate("window.confirm=()=>true")
+    history.get_by_text("Clear ensemble history").click(timeout=3000)
+    assert page.evaluate("readEnsembleMemory().length")==0
     assert not errors, errors
     print("Local setup passed cancellation, inventory drift, role assignment and provider filtering")
     browser.close()

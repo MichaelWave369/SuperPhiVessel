@@ -58,12 +58,13 @@ async function rehearse(profile,pair,base,fresh,allowed,signal,notify) {
   return {profile,task,order,answers:[outputs[0],outputs[1],outputs[3]],critique:outputs[2],receipts};
 }
 
-function RehearsalReview({session,clear}){
+function RehearsalReview({session,memory,clear}){
   const h=React.createElement;
   const [scores,setScores]=React.useState([null,null,null]);
   const [locked,lock]=React.useState(false);
   const outcome=rehearsalOutcome(scores);
   const {profile,task,answers,order,critique,receipts}=session;
+  const saved=memory.rows?.some(row=>row.id===receipts[3].grantId);
   function save(){
     const a=document.createElement("a");
     a.download="Vessie-rehearsal.json";
@@ -87,6 +88,10 @@ function RehearsalReview({session,clear}){
       h("strong",null,outcome.verdict+" · change vs best solo "+(outcome.delta>0?"+":"")+outcome.delta),
       h("p",null,"One human comparison. The revision had extra calls and context."),
       h("details",null,h("summary",null,"Partner critique"),h("p",null,critique)),
+      h("p",null,"Remember scores, model IDs and roles locally. The latest 200 results are kept. No reply text."),
+      h("button",{disabled:!memory.rows||saved,onClick:()=>memory.remember(session,scores)},
+        !memory.rows?"Storage unavailable":saved?"Remembered":"Remember result"),
+      memory.message && (saved || memory.message.startsWith("Could not save")) && h("p",null,memory.message),
       h("button",{onClick:save},"Export rehearsal ratings")):
       h("button",{disabled:!outcome,onClick:()=>lock(true)},"Lock and reveal answers"),
     h("button",{onClick:clear},"Clear rehearsal"));
