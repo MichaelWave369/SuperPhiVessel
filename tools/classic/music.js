@@ -6,7 +6,7 @@ function fieldVolume() {
   return Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0;
 }
 
-function musicalVoice(onBeat) {
+function musicalVoice(onBeat, harmony) {
   const button = $("#music"), status = $("#score");
   const pitches = [0,3,5,7,10,12,15,17,19];
   const names = ["D4","F4","G4","A4","C5","D5","F5","G5","A5"];
@@ -43,16 +43,20 @@ function musicalVoice(onBeat) {
     const index=(orbit[step%24]+Math.floor(step/24)*3+Math.round(signal.intensity*4))%9;
     try {
       const now=context.currentTime;
-      const osc=context.createOscillator(), gain=context.createGain();
-      osc.frequency.value=293.6648*2**(pitches[index]/12);
-      gain.gain.setValueAtTime(0,now);
-      gain.gain.linearRampToValueAtTime(volume*(.08+.08*signal.intensity),now+.009);
-      gain.gain.exponentialRampToValueAtTime(.00001,now+.21);
-      osc.connect(gain).connect(context.destination);
-      osc.onended=()=>{osc.disconnect();gain.disconnect()};
-      osc.start(now);
-      osc.stop(now+.22);
-      status.textContent=prefix+names[index];
+      const chord=harmony(step);
+      const tones=chord ? chord.notes.map(n=>440*2**((n-69)/12)) : [293.6648*2**(pitches[index]/12)];
+      for(const frequency of tones) {
+        const osc=context.createOscillator(), gain=context.createGain();
+        osc.frequency.value=frequency;
+        gain.gain.setValueAtTime(0,now);
+        gain.gain.linearRampToValueAtTime(volume*(.08+.08*signal.intensity)/tones.length,now+.009);
+        gain.gain.exponentialRampToValueAtTime(.00001,now+.21);
+        osc.connect(gain).connect(context.destination);
+        osc.onended=()=>{osc.disconnect();gain.disconnect()};
+        osc.start(now);
+        osc.stop(now+.22);
+      }
+      status.textContent=prefix+(chord?.label ?? names[index]);
     } catch { silence("Audio unavailable"); }
   }
   button.onclick=async()=>{

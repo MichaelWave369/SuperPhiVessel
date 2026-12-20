@@ -90,6 +90,31 @@ with sync_playwright() as pw:
     music.click()
     panel.locator("#source").select_option("demo")
     assert music.get_attribute("aria-pressed") == "false"
+    panel.locator("#garden summary").click()
+    panel.locator("#pause").click()
+    panel.locator('[data-child="1"]').click()
+    first = pixels()
+    score_text = panel.locator("#harmony").inner_text()
+    panel.locator('[data-child="3"]').click()
+    assert first != pixels() and panel.locator("#harmony").inner_text() != score_text
+    panel.locator("#parent").click()
+    assert pixels() == first and panel.locator("#harmony").inner_text() == score_text
+    with page.expect_download(timeout=3000) as download:
+        panel.locator("#export").click()
+    project = json.loads(download.value.path().read_bytes())
+    assert project["version"] == 1 and project["title"] == "Garden 1"
+    assert project["bpm"] == 120 and sum(c["beats"] for c in project["chords"]) == 18
+    assert set(project) == {"version","title","bpm","key","mode","style","meter","swing",
+                            "humanize","volume","voiceLead","loop","chords","tracks"}
+    panel.locator("#pause").click()
+    page.evaluate("notes.length=0")
+    music.click()
+    page.wait_for_function("notes.length>=4", timeout=2500)
+    assert page.evaluate("new Set(notes.slice(0,4).map(o=>o.frequency.value)).size===4")
+    assert score_text.split(" · ")[0] in score.inner_text()
+    panel.locator("#root").click()
+    assert music.get_attribute("aria-pressed") == "false"
+    panel.locator("#garden summary").click()
     page.evaluate("PhiAEL.saveSettings(originalAEL)")
     panel.locator("#source").select_option("demo")
     emit()
