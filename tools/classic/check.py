@@ -187,6 +187,48 @@ with sync_playwright() as pw:
     assert panel.locator("#details").inner_text() == ""
     page.keyboard.press("Escape")
     panel.wait_for(state="hidden")
+    def station():
+        page.locator("#open").click()
+        open_field()
+        panel.locator("#garden summary").click()
+
+    station()
+    panel.locator('[data-child="1"]').click()
+    panel.locator("#geometry").select_option("nested")
+    panel.locator("#saveSeed").click()
+    panel.locator("#mutate").click()
+    panel.locator("#seeds").select_option("0")
+    panel.locator("#cross").click()
+    assert panel.locator("#lineage").inner_text() == "369 › 2 › 1"
+    with page.expect_download(timeout=3000) as saved:
+        panel.locator("#backup").click()
+    archive = saved.value.path().read_bytes()
+    records = json.loads(archive)["nodes"]
+    assert records[2]["parents"] == [1, 0]
+    assert all(set(n) == {"path","parents","mode","op","zoom"} for n in records)
+    page.reload()
+    station()
+    panel.locator("#seeds").select_option("2")
+    panel.locator("#recall").click()
+    assert panel.locator("#geometry").input_value() == "nested"
+    for parent, digit in [("A","2"), ("B","1")]:
+        panel.locator("#ancestry button").filter(has_text="Parent "+parent).click()
+        assert panel.locator("#lineage").inner_text() == "369 › "+digit
+        panel.locator("#seeds").select_option("2")
+        panel.locator("#recall").click()
+    page.once("dialog", lambda d: d.accept())
+    panel.locator("#clearSeeds").click()
+    assert panel.locator("#seeds option").count() == 0
+    def restore_backup(data):
+        panel.locator("#restoreSeeds").set_input_files(dict(name="seed.json",mimeType="application/json",buffer=data))
+    records[2]["parents"] = [2,0]
+    restore_backup(json.dumps(dict(version=1,nodes=records)).encode())
+    panel.locator("#wyldStatus").filter(has_text="rejected").wait_for(timeout=3000)
+    restore_backup(archive)
+    panel.locator("#wyldStatus").filter(has_text="Restored 3").wait_for(timeout=3000)
+    assert panel.locator("#restoreSeeds").is_disabled()
+    page.keyboard.press("Escape")
+    panel.wait_for(state="hidden")
     results = page.evaluate("""async () => {
         const results = {};
         for (const name of Object.keys(window).sort()) {

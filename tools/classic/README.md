@@ -60,3 +60,22 @@ A 72-step cycle carries four seventh chords lasting 4, 4, 4 and 6 beats. The dem
 - PhiChord project and voicing source [music.js](https://github.com/MichaelWave369/PhiChord/blob/cfc658fcb76797893e5284fd361a2fd70f387d14/src/music.js) is bundled under vendor/phichord.
 - PhiTrip [palette function](https://github.com/MichaelWave369/PhiTrip/blob/2ae1d67b3fdfae4b877e3242f82aebc87f9d04f5/shaders/trip.frag.hlsl) is translated in garden.js. Both MIT licenses are included in the build.
 - Run `node tools/classic/garden.test.mjs` for score round trips and seed checks. The Playwright check also exercises navigation, export and Web Audio chord synthesis.
+
+## Phase 2E · Wyld Station
+
+Open **Φ Aura → CFD Field → Seed garden** in the generated offline file. A checkpoint restores the recipe for the score, palette and dot layout, along with geometry and zoom. Playback starts over with music off. Live signals, exact animation frames, the ring overlay, audio and operator information are excluded.
+
+1. Choose **+1** and **Checkpoint** to save seed 1.
+2. **Mutate & save** cycles the last digit (1 → 2 → 3 → 1). This creates seed 2 and retains seed 1.
+3. Keep seed 2 active, select seed 1 in Saved seeds, and choose **Cross with selected & save**. The resulting seed 21 records 2 as parent A and 1 as parent B.
+4. Use **Parent A** or **Parent B** to follow saved lineage. The original **Parent** control still removes the last path digit. Select a saved record and **Recall** to revisit any checkpoint after reopening the field.
+
+Crossing takes a prefix from the active path and a suffix from the selected path. It tries the longest combined length up to 12, preferring balanced contributions, and skips results identical to either parent. Both operations checkpoint the current view if needed. Distinct histories can lead to the same path and therefore the same score.
+
+### Local saves and portability
+
+The current visit starts at the root. The browser stores explicit saves under `phi369.wyld.v1`, up to 256 records. Browser profiles, private browsing, clearing storage and moving a local HTML file can affect access. Use **Backup JSON** before moving or clearing. Restore accepts a version 1 archive up to 64 KiB in an empty garden. Each record must link only to earlier records, with a valid path and reproducible operation. Invalid stored data blocks writes. Reopen the field if another tab changed the archive.
+
+**Clear local garden** requires confirmation and removes every local checkpoint. It leaves the current visual path open. **Save PhiChord JSON** remains a separate single-score export.
+
+Run `node tools/classic/wyld.test.mjs` and `node tools/classic/garden.test.mjs` for recipe checks. The offline browser regression covers a reload, both parents, backup, clear, invalid ancestry rejection and restore.
