@@ -43,6 +43,7 @@ def build():
     for module in ("signals.mjs", "field.mjs"):
         source = (cfd / module).read_text(encoding="utf-8")
         sources.append(re.sub(r"^export ", "", source, flags=re.MULTILINE))
+    sources.append((HERE / "music.js").read_text(encoding="utf-8"))
     sources.append((HERE / "field.js").read_text(encoding="utf-8"))
     if panel.count("/* CFD */") != 1:
         raise ValueError("Missing CFD insertion point")

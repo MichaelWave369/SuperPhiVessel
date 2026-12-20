@@ -84,6 +84,7 @@ function mountField(historical) {
     }
   }
   function tick(now) {
+    voice.advance();
     const dt = Math.min(.1,(now-last)/1000);
     if(dt>=1/30) {
       time+=dt;
@@ -95,6 +96,8 @@ function mountField(historical) {
   }
   function motion() {
     cancelAnimationFrame(frame);
+    $("#music").disabled=paused;
+    if(paused) voice.silence("Resume to enable music");
     $("#pause").textContent = paused ? "Resume" : "Pause";
     last=performance.now();
     if (!paused) frame=requestAnimationFrame(tick);
@@ -118,7 +121,16 @@ function mountField(historical) {
     if(source.value!=="live") time=sample*.5;
     select(source.value==="live" ? trace.at(-1) : list[sample]);
   }
+  const voice=musicalVoice(beat=>{
+    if(source.value==="demo" && beat%4===0) {
+      sample=Math.floor(beat/4)%demo.length;
+      select(demo[sample]);
+      return active;
+    }
+    if(beat===0 && source.value!=="live") return active;
+  });
   source.onchange=()=>{
+    voice.silence();
     frozen=source.value==="review" ? trace.slice() : [];
     step(true);
   };
@@ -133,7 +145,7 @@ function mountField(historical) {
     button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")!=="true");
     paint();
   };
-  $("#step").onclick=()=>step();
+  $("#step").onclick=()=>{step();voice.queue(active)};
   $("#pause").onclick=()=>{
     paused=!paused;
     if(!paused && source.value==="live") select(trace.at(-1));
@@ -148,9 +160,10 @@ function mountField(historical) {
   motion();
   return {
     receive(signal) {
-      if(source.value==="live" && !paused) select(signal);
+      if(source.value==="live" && !paused) {select(signal);voice.queue(signal)}
     },
     stop() {
+      voice.dispose();
       cancelAnimationFrame(frame);
       stage.hidden=true;
       ctx.clearRect(0,0,640,640);
