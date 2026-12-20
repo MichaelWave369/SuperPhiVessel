@@ -21,3 +21,13 @@ for(const patch of [{parents:[0,2]},{parents:[1]},{path:"21"},{path:"0"},{zoom:4
 assert.throws(()=>load(Array(257).fill(seed)));
 assert.throws(()=>readGarden("x".repeat(65537)));
 console.log("Wyld recipe and ancestry checks passed");
+
+const familySource=readFileSync(new URL("./family.js",import.meta.url),"utf8");
+const index=Function(familySource+"\nreturn familyIndex")();
+const relatives=index([...valid,{parents:[0,1]},{parents:[0,3]},{parents:[]}]);
+assert.deepEqual(relatives.map(r=>r.depth),[0,1,2,2,3,0]);
+assert.deepEqual(relatives[0].children,[1,2,3,4]);
+assert.deepEqual([...relatives[3].siblings],[1,2,4]);
+assert.equal(relatives[5].siblings.size,0);
+assert.equal(index(Array.from({length:256},(_,i)=>({parents:i?[i-1]:[]}))).at(-1).depth,255);
+console.log("Garden generations, sibling deduplication and 256-level traversal passed");
