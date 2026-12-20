@@ -57,7 +57,7 @@ function LiveWorkspace({plans,busy,send,stop,message}){
   }});
   const reset=next=>projects.open(null,next);
   async function submit(){
-    if(!current || busy || !prompt.trim()) return;
+    if(projects.frozen || !current || busy || !prompt.trim()) return;
     const result=await send({...current,live:{prompt,previous,notes:projects.notes}});
     if(result){projects.resetShare();update([...turns,result]);edit("");include(false)}
   }
@@ -85,13 +85,13 @@ function LiveWorkspace({plans,busy,send,stop,message}){
         h("strong",null,"Lead · final"),text(turn.answer))),
       !current && h("p",null,"Team no longer in preview. Refresh or export before switching."),
       h("textarea",{"aria-label":"Live project request",rows:5,maxLength:3000,style:{width:"100%",boxSizing:"border-box"},
-        placeholder:"What should this team work on?",disabled:busy,value:prompt,onChange:e=>edit(e.target.value)}),
+        placeholder:"What should this team work on?",disabled:busy||projects.frozen,value:prompt,onChange:e=>edit(e.target.value)}),
       projects.consent,
       last && h("label",{style:{display:"block"}},h("input",{type:"checkbox",checked:carry,disabled:busy,
         onChange:e=>include(e.target.checked)})," Include the previous request and final answer"),
       h("p",null,prompt.length+"/3000 · 3 local calls · draft → review → revision. No other chats or files. No automatic saves."),
       busy?h("button",{onClick:stop},"Stop active run"):
-        h("button",{disabled:!current||!prompt.trim(),onClick:submit},"Send to team"),
+        h("button",{disabled:projects.frozen||!current||!prompt.trim(),onClick:submit},"Send to team"),
       h("p",{"aria-live":"polite"},message),
       (last||projects.metadata.title||projects.metadata.brief||projects.metadata.decisions) && h("button",{onClick:save},"Export full conversation"),
       h("button",{disabled:busy,onClick:()=>reset(null)},"Clear live conversation")));

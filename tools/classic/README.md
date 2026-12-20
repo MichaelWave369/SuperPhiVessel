@@ -313,3 +313,24 @@ already contain details from notes.
 projects. **Delete** requires confirmation and removes only the saved copy.
 An open copy stays visible until closed. Storage errors leave the workspace
 available for export. Reopen the panel to refresh changes made in another tab.
+
+## Phase 2R · Project branching and evolution
+
+In **Living Project Memory**, resume a saved project and open **Branches and
+checkpoints**. Save any edits first. Enter a version name. A checkpoint
+copies the entire last saved project and keeps the original open. Resume a
+checkpoint to read or export it. Create an editable branch to continue.
+
+Select a completed turn or zero for notes only, then choose **Create branch**.
+The branch opens with the saved team, brief, decisions and selected conversation
+prefix. Notes are project-wide and may include decisions made later than
+the selected turn. Unsent text and unsaved edits are excluded. Each version
+uses separate plain-text browser storage. Large projects can exhaust quota.
+Save as copy remains available for independent projects without ancestry.
+
+**Compare saved versions** shows the shared opening turn count, brief,
+decisions, team and latest answer. Lineage follows saved IDs using current
+titles. The source timestamp identifies the version used. Make a checkpoint
+first if you need the exact original for later comparison. Deleting a source
+leaves descendants intact and marks the missing link. No model calls occur
+when branching, saving checkpoints or comparing versions.

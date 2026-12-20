@@ -11770,7 +11770,13 @@ function projectRecord(p){
      !Number.isSafeInteger(p.updated) || !Array.isArray(p.turns) ||
      !Array.isArray(p.pair) || p.pair.length!==2 || p.pair[0].digest===p.pair[1].digest)
     throw Error("Invalid project");
-  return {id:text(p.id,128),updated:p.updated,title:text(p.title,80),
+  const kind=p.kind===undefined?"project":p.kind;
+  if(!["project","checkpoint","branch"].includes(kind)) throw Error("Invalid version");
+  const lineage=kind==="project"?{}:{parentId:text(p.parentId,128),parentVersion:p.parentVersion,branchTurn:p.branchTurn};
+  if(kind!=="project" && (!lineage.parentId || lineage.parentId===p.id || !Number.isSafeInteger(lineage.parentVersion) ||
+     !Number.isSafeInteger(lineage.branchTurn) || lineage.branchTurn<0 || lineage.branchTurn>p.turns.length))
+    throw Error("Invalid ancestry");
+  return {kind,...lineage,id:text(p.id,128),updated:p.updated,title:text(p.title,80),
     brief:text(p.brief,1500),decisions:text(p.decisions,1500),profile:text(p.profile,40),
     pair:p.pair.map(({name,digest,role})=>({name:text(name,512),digest:text(digest,512),role:text(role,64)})),
     turns:p.turns.map(t=>({prompt:text(t.prompt,3000),answer:text(t.answer,6000),
@@ -11785,9 +11791,13 @@ function readProjects(){
     return rows;
   }catch{return null}
 }
-function writeProject(original,next){
+function writeProject(original,next,source=null){
   const rows=readProjects();
   if(!rows) throw Error("Storage unavailable or invalid. No changes made.");
+  if(source && JSON.stringify(rows.find(r=>r.id===source.id))!==JSON.stringify(source))
+    throw Error("Source changed. Reopen before branching.");
+  if(next && original && (original.kind==="checkpoint" || next.id!==original.id))
+    throw Error("Cannot replace this version.");
   const id=original?.id??next.id;
   if(JSON.stringify(rows.find(r=>r.id===id)??null)!==JSON.stringify(original))
     throw Error("Project changed elsewhere. Export your work before reopening.");
@@ -11796,6 +11806,68 @@ function writeProject(original,next){
   try{localStorage.setItem(projectStorageKey,JSON.stringify(result))}
   catch{throw Error("Save failed. Check browser storage and export your work.")}
   return result;
+}
+function projectLineage(row,rows){
+  const seen=new Set([row.id]),names=[row.title];
+  while(row.parentId){
+    if(seen.has(row.parentId)){names.unshift("Cycle detected");break}
+    seen.add(row.parentId);
+    row=rows.find(r=>r.id===row.parentId);
+    if(!row){names.unshift("Source unavailable");break}
+    names.unshift(row.title);
+  }
+  return names.join(" → ");
+}
+function deriveProject(source,title,kind,limit,id,updated){
+  if(!["checkpoint","branch"].includes(kind) || !Number.isInteger(limit) ||
+     limit<0 || limit>source.turns.length || (kind==="checkpoint" && limit!==source.turns.length))
+    throw Error("Invalid branch point");
+  return projectRecord({...source,id,updated,title:title.trim(),kind,parentId:source.id,
+    parentVersion:source.updated,branchTurn:limit,turns:source.turns.slice(0,limit)});
+}
+function ProjectComparison({rows}){
+  const h=React.createElement;
+  const [left,setLeft]=React.useState("");
+  const [right,setRight]=React.useState("");
+  const a=rows.find(r=>r.id===left),b=rows.find(r=>r.id===right);
+  function picker(label,value,set){
+    return h("label",null,label,h("select",{value,onChange:e=>set(e.target.value),style:{maxWidth:"100%"}},
+      h("option",{value:""},"Select saved version"),
+      rows.map(r=>h("option",{key:r.id,value:r.id},r.title+" · "+r.kind+" · "+r.id.slice(-6)))));
+  }
+  function comparison(){
+    let common=0;
+    while(common<Math.min(a.turns.length,b.turns.length) &&
+      JSON.stringify(a.turns[common])===JSON.stringify(b.turns[common])) common++;
+    const fields=[["Brief",r=>r.brief],["Decisions",r=>r.decisions],
+      ["Team",r=>r.profile+" · "+r.pair.map(s=>s.role+" "+s.name+" "+s.digest).join(" → ")],
+      ["Latest answer",r=>r.turns.at(-1)?.answer||""]];
+    return h("div",null,
+      h("p",null,common+" matching opening turns · "+a.turns.length+" vs "+b.turns.length+" total"),
+      fields.map(([label,get])=>h("div",{key:label},
+        h("strong",null,label+" · "+(get(a)===get(b)?"same":"changed")),
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,180px),1fr))",gap:8}},
+          [a,b].map(r=>h("div",{key:r.id,style:{whiteSpace:"pre-wrap",overflowWrap:"anywhere",padding:6,border:"1px solid #567"}},
+            h("b",null,r.title),h("div",null,get(r)||"—")))))));
+  }
+  return h("details",{id:"project-comparison"},
+    h("summary",null,"Compare saved versions"),
+    picker("Left version",left,setLeft),picker("Right version",right,setRight),
+    a&&b&&(a===b?h("p",null,"Choose two different versions."):comparison()));
+}
+function ProjectFork({source,busy,create}){
+  const h=React.createElement;
+  const [label,set]=React.useState("");
+  const [limit,at]=React.useState(source.turns.length);
+  return h("details",{id:"project-fork"},
+    h("summary",null,"Branches and checkpoints"),
+    h("p",null,"Uses the last saved version of "+source.title+". Save edits first. Branches inherit the saved brief and decisions even when starting at an earlier turn."),
+    h("label",null,"Version name",h("input",{maxLength:80,value:label,disabled:busy,onChange:e=>set(e.target.value)})),
+    source.kind!=="checkpoint" && h("button",{disabled:busy||!label.trim(),
+      onClick:()=>create(label,"checkpoint",source.turns.length)},"Save read-only checkpoint"),
+    h("label",null,"Branch through turn",h("select",{disabled:busy,value:limit,onChange:e=>at(Number(e.target.value))},
+      h("option",{value:0},"0 · notes only"),source.turns.map((t,i)=>h("option",{key:i,value:i+1},(i+1)+" · "+t.prompt.slice(0,42))))),
+    h("button",{disabled:busy||!label.trim(),onClick:()=>create(label,"branch",limit)},"Create branch"));
 }
 function useLiveProjects({team,turns,prompt,restore,busy}){
   const h=React.createElement;
@@ -11819,13 +11891,29 @@ function useLiveProjects({team,turns,prompt,restore,busy}){
     if(!window.confirm((original?"Update "+original.title:"Save a new project")+" in this browser? Includes notes, preferred team and all completed requests, drafts, reviews and answers in plain text. Unsent text is excluded.")) return;
     try{
       const next=projectRecord({id:original?.id||makeId("project"),updated:Date.now(),
+        ...(original?{kind:original.kind,parentId:original.parentId,parentVersion:original.parentVersion,branchTurn:original.branchTurn}:{}),
         title:title.trim(),brief,decisions,profile:team.profile,pair:team.pair,turns});
       const latest=writeProject(original,next);
       list(latest);setActive(next);name(next.title);say("Saved locally. Save again after edits.");
     }catch(e){say(e.message)}
   }
+  const frozen=active?.kind==="checkpoint";
+  function create(label,kind,limit){
+    const branch=kind==="branch";
+    if(!window.confirm("Save "+kind+" “"+label.trim()+"” locally from "+active.title+" with notes, team and "+limit+
+      " completed turns in plain text?"+(branch?" Opening it discards unsaved edits and unsent text.":""))) return;
+    try{
+      const next=deriveProject(active,label,kind,limit,makeId("project"),Date.now());
+      list(writeProject(null,next,active));
+      if(branch){
+        setActive(next);name(next.title);describe(next.brief);decide(next.decisions);toggle(false);
+        restore({profile:next.profile,pair:next.pair},next.turns);
+      }
+      say(branch?"Branch opened. Source unchanged.":"Checkpoint saved. Original remains open.");
+    }catch(e){say(e.message)}
+  }
   function remove(row){
-    if(!window.confirm("Delete saved project "+row.title+"? Any open copy remains in this panel.")) return;
+    if(!window.confirm("Delete saved project "+row.title+"? Open copies and separately saved descendants remain.")) return;
     try{
       list(writeProject(row,null));
       if(active?.id===row.id) setActive(null);
@@ -11834,7 +11922,7 @@ function useLiveProjects({team,turns,prompt,restore,busy}){
   }
   function field(label,value,set,max){
     return h("label",{style:{display:"block"}},label,
-      h(max===80?"input":"textarea",{"aria-label":label,value,disabled:busy,maxLength:max,
+      h(max===80?"input":"textarea",{"aria-label":label,value,disabled:busy||frozen,maxLength:max,
         style:{width:"100%",boxSizing:"border-box"},onChange:e=>set(e.target.value)}));
   }
   const panel=h("details",{id:"living-projects"},
@@ -11842,18 +11930,23 @@ function useLiveProjects({team,turns,prompt,restore,busy}){
     h("p",null,"Manual saves only. Plain text in this browser. Opening a project sends nothing. To continue, preview the same recommended team first."),
     !rows?h("p",null,"Storage unavailable or invalid. Existing data left untouched."):
     rows.map(row=>h("div",{key:row.id},
+      h("div",null,row.kind+" · "+projectLineage(row,rows)+" · "+row.id.slice(-6)),
+      row.parentId && h("div",null,"Through turn "+row.branchTurn+" · source saved "+new Date(row.parentVersion).toLocaleString()),
       h("button",{disabled:busy,onClick:()=>open(row)},"Resume "+row.title),
       h("button",{disabled:busy,onClick:()=>remove(row)},"Delete "+row.title),
       h("div",null,row.profile+" · "+row.pair.map(s=>s.name+" "+s.digest.slice(0,12)).join(" → ")+
         " · "+row.turns.length+" turns · "+new Date(row.updated).toLocaleString()))),
+    rows?.length>1 && h(ProjectComparison,{rows}),
+    active && h(ProjectFork,{key:active.id+active.updated,source:active,busy,create}),
+    frozen && h("p",null,"Read-only checkpoint. Create a branch to continue."),
     team && h("div",null,
       field("Project name",title,name,80),field("Project brief",brief,describe,1500),
       field("Project decisions",decisions,decide,1500),
-      h("button",{disabled:busy||!rows||!title.trim(),onClick:()=>save(false)},active?"Update project":"Save project"),
-      active && h("button",{disabled:busy||!rows||!title.trim(),onClick:()=>save(true)},"Save as copy"),
+      !frozen && h("button",{disabled:busy||!rows||!title.trim(),onClick:()=>save(false)},active?"Update project":"Save project"),
+      active && !frozen && h("button",{disabled:busy||!rows||!title.trim(),onClick:()=>save(true)},"Save as copy"),
       h("button",{disabled:busy,onClick:()=>open(null,team)},"New project with this team")),
     h("p",{"aria-live":"polite"},status));
-  return {panel,open,notes,resetShare:()=>toggle(false),metadata:{title,brief,decisions},
+  return {panel,open,notes,frozen,resetShare:()=>toggle(false),metadata:{title,brief,decisions,versionId:active?.id,kind:active?.kind,parentId:active?.parentId,parentVersion:active?.parentVersion,branchTurn:active?.branchTurn},
     consent:(brief||decisions)?h("label",{style:{display:"block"}},
       h("input",{type:"checkbox",checked:share,disabled:busy,onChange:e=>toggle(e.target.checked)}),
       " Include current brief and decisions this turn"):null};
@@ -11918,7 +12011,7 @@ function LiveWorkspace({plans,busy,send,stop,message}){
   }});
   const reset=next=>projects.open(null,next);
   async function submit(){
-    if(!current || busy || !prompt.trim()) return;
+    if(projects.frozen || !current || busy || !prompt.trim()) return;
     const result=await send({...current,live:{prompt,previous,notes:projects.notes}});
     if(result){projects.resetShare();update([...turns,result]);edit("");include(false)}
   }
@@ -11946,13 +12039,13 @@ function LiveWorkspace({plans,busy,send,stop,message}){
         h("strong",null,"Lead · final"),text(turn.answer))),
       !current && h("p",null,"Team no longer in preview. Refresh or export before switching."),
       h("textarea",{"aria-label":"Live project request",rows:5,maxLength:3000,style:{width:"100%",boxSizing:"border-box"},
-        placeholder:"What should this team work on?",disabled:busy,value:prompt,onChange:e=>edit(e.target.value)}),
+        placeholder:"What should this team work on?",disabled:busy||projects.frozen,value:prompt,onChange:e=>edit(e.target.value)}),
       projects.consent,
       last && h("label",{style:{display:"block"}},h("input",{type:"checkbox",checked:carry,disabled:busy,
         onChange:e=>include(e.target.checked)})," Include the previous request and final answer"),
       h("p",null,prompt.length+"/3000 · 3 local calls · draft → review → revision. No other chats or files. No automatic saves."),
       busy?h("button",{onClick:stop},"Stop active run"):
-        h("button",{disabled:!current||!prompt.trim(),onClick:submit},"Send to team"),
+        h("button",{disabled:projects.frozen||!current||!prompt.trim(),onClick:submit},"Send to team"),
       h("p",{"aria-live":"polite"},message),
       (last||projects.metadata.title||projects.metadata.brief||projects.metadata.decisions) && h("button",{onClick:save},"Export full conversation"),
       h("button",{disabled:busy,onClick:()=>reset(null)},"Clear live conversation")));
