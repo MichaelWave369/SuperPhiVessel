@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=name=>readFileSync(new URL(name,import.meta.url),"utf8");
-const {composeEnsembles,ensembleProfiles,creativeScenes}=Function(read("creative.js")+"\n"+read("ensemble.js")+"\nreturn {composeEnsembles,ensembleProfiles,creativeScenes}")();
+const {composeEnsembles,ensembleProfiles,creativeScenes}=Function(read("memory.js")+"\n"+read("rehearsal.js")+"\n"+read("creative.js")+"\n"+read("ensemble.js")+"\nreturn {composeEnsembles,ensembleProfiles,creativeScenes}")();
 const models=["a","b","c"].map(name=>({name,digest:name}));
 const ratings=models.map(({name,digest})=>({model:name,digest,total:50,
   dimensions:creativeScenes.flatMap(scene=>scene[2].map(([name])=>({name,rating:2,status:"COMPLETED"})))}));
@@ -10,6 +10,26 @@ const tech=Object.keys(ensembleProfiles).flatMap(profile=>ensembleProfiles[profi
 })));
 const plans=()=>composeEnsembles(models,tech,ratings);
 assert.ok(plans().every(p=>p.count===6 && p.best===50 && p.pairs.length===3));
+const seats=["c","b"].map((model,i)=>({model,digest:model,role:ensembleProfiles.Music[i][0]}));
+const runs=Array.from({length:8},(_,i)=>({id:String(i),profile:"Music",seats,scores:[1,2,4]}));
+const music=rows=>composeEnsembles(models,tech,ratings,rows)[0];
+assert.equal(music(runs.slice(0,2)).count,6);
+const preferred=music(runs.slice(0,3));
+assert.equal(preferred.count,1);
+assert.deepEqual(preferred.pairs[0].map(s=>s.name),["c","b"]);
+assert.equal(preferred.evidence[0].level,"Limited");
+assert.equal(preferred.best,52.1429);
+assert.ok(preferred.explore);
+assert.equal(music(runs).evidence[0].level,"Repeated");
+assert.equal(music(runs.map(r=>({...r,scores:[4,2,0]}))).count,5);
+assert.equal(music(runs.map(r=>({...r,profile:"Coding"}))).count,6);
+assert.equal(music(runs.map(r=>({...r,seats:[...seats].reverse()}))).count,6);
+assert.equal(music(runs.map(r=>({...r,seats:[{...seats[0],digest:"old"},seats[1]]}))).count,6);
+assert.equal(music(null).evidence[0].level,"History unavailable");
+assert.equal(music(null).explore,undefined);
+tech[0].scores[2].eligible=false;
+assert.equal(music(runs).count,4);
+tech[0].scores[2].eligible=true;
 ratings[0].dimensions[2].rating=4;
 ratings[1].dimensions[5].rating=4;
 assert.deepEqual(plans()[0].pairs[0].map(s=>s.name),["a","b"]);

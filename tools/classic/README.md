@@ -241,3 +241,24 @@ identities. A win means you rated the revision above both solo answers.
 A tie matches the best solo. Mean change averages the signed differences.
 These are personal preferences among manually saved trials. They do not
 measure general compatibility or influence automatic assignments.
+
+## Phase 2O · Adaptive team recommendations
+
+Use **Adaptive Ensemble Composer → Preview ensembles** as before. The base
+score still uses the two seat ratings. Only eligible pairs enter ranking.
+Saved trials must match the task profile and both ordered model names,
+digests and roles. A different lead or model version starts fresh.
+
+The first two saved comparisons are shown without changing rank. From the
+third, add 2.5 × sum of signed changes / (trial count + 4) to the base.
+Four neutral comparisons dampen small samples. The adjustment stays within
+10 points in either direction. Rank is an index and can exceed 100 or fall
+below zero. Ties use four decimal places. W/T/L counts wins, ties and losses
+against the best solo answer. Early (1–2), limited (3–7) and repeated (8+)
+describe sample size only. Selective saving and repeated tasks can bias results.
+
+**Try next** offers the highest base fit among eligible untested pairs outside
+the displayed suggestions. If storage is unavailable the preview uses base
+fit alone and makes no claims about which pairs are untested. Saving or
+clearing history updates the preview. Rehearsal rechecks eligibility before
+confirmation. No preview starts inference or changes assignments.

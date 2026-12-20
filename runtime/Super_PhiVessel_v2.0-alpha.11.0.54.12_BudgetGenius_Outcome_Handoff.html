@@ -11485,7 +11485,23 @@ const ensembleProfiles={
   Conversation:[["utility","Emotional intelligence"],["synthesis","Personality consistency"]]
 };
 
-function composeEnsembles(entries,technical,ratings) {
+function pairEvidence(profile,pair,history) {
+  const seats=pair.map(({name,digest,role})=>({model:name,digest,role}));
+  const group=history?.get(JSON.stringify([profile,seats]));
+  const n=group?.runs.length||0;
+  const base=(pair[0].fit+pair[1].fit)/2;
+  // Four neutral trials temper small samples. A perfect delta is four points.
+  const adjustment=n<3?0:2.5*group.sum/(n+4);
+  const level=!history?"History unavailable":!n?"Untested":n<3?"Early":n<8?"Limited":"Repeated";
+  return {base,adjustment,rank:Number((base+adjustment).toFixed(4)),level,n,
+    mean:n?group.sum/n:null,wins:group?.wins||0,ties:group?.ties||0,losses:group?.losses||0};
+}
+function rehearsalOptions(plan) {
+  return plan.explore?[...plan.pairs,plan.explore]:plan.pairs;
+}
+function composeEnsembles(entries,technical,ratings,rows=[]) {
+  const history=rows===null?null:new Map((rows.length?ensembleHistory(rows):[]).map(g=>[g.key,g]));
+
   function candidates([role,cue]) {
     const chamber=technical.find(t=>t.role===role);
     if(!chamber) return [];
@@ -11504,18 +11520,26 @@ function composeEnsembles(entries,technical,ratings) {
   }
   return Object.entries(ensembleProfiles).map(([profile,seats])=>{
     const [leads,partners]=seats.map(candidates);
-    let best=-1,count=0;
-    const pairs=[];
+    let best=-Infinity,count=0;
+    const pairs=[],untested=[];
     for(const lead of leads) for(const partner of partners) {
       if(lead.digest===partner.digest || lead.name===partner.name) continue;
-      const value=(lead.fit+partner.fit)/2;
-      if(value<best) continue;
-      if(value>best) {best=value;count=0;pairs.length=0}
+      const pair=[lead,partner];
+      const {rank,base,n}=pairEvidence(profile,pair,history);
+      if(history && !n) {
+        untested.push({pair,base});
+        untested.sort((a,b)=>b.base-a.base);
+        if(untested.length>4) untested.pop();
+      }
+      if(rank<best) continue;
+      if(rank>best) {best=rank;count=0;pairs.length=0}
       count++;
-      if(pairs.length<3) pairs.push([lead,partner]);
+      if(pairs.length<3) pairs.push(pair);
     }
+    const explore=untested.find(item=>!pairs.includes(item.pair))?.pair;
+    const evidence=pairs.map(pair=>pairEvidence(profile,pair,history));
     const missing=seats.filter((_,i)=>![leads,partners][i].length).map(([role])=>role);
-    return {profile,seats,pairs,count,best:count?best:null,
+    return {profile,seats,pairs,count,evidence,explore,best:count?best:null,
       reason:count?"":missing.length?"No qualifying evidence for "+missing.join(", "):
         "A second qualified model with a different digest is needed."};
   });
@@ -11524,13 +11548,22 @@ function composeEnsembles(entries,technical,ratings) {
 function EnsemblePreview({plans}) {
   const h=React.createElement;
   return h("div",{id:"ensemble-preview"},
-    h("p",null,"Snapshot only. Each seat requires 2/2 technical passes and current eligibility. Fit uses 75% focal rating and 25% overall creative score. Both seats count equally. This estimates preference, not tested teamwork."),
-    plans.map(({profile,seats,pairs,count,best,reason})=>h("article",{key:profile,style:{paddingBlock:8}},
+    h("p",null,"Adaptive team recommendations · Each seat needs 2/2 passes and current eligibility. Base fit averages both seats (75% focal rating, 25% overall). After three matching trials, saved preferences can shift rank by up to 10 points."),
+    h("p",null,"Confidence labels describe sample size only. Early 1–2, limited 3–7, repeated 8+. A saved preference is specific to one task and lead order."),
+    plans.map(({profile,seats,pairs,count,best,reason,evidence,explore})=>h("article",{key:profile,style:{paddingBlock:8}},
       h("strong",null,profile+" · "+seats.map(s=>s[0]).join(" + ")),
-      h("div",null,reason || best.toFixed(2)+"/100 · "+(count===1?"Suggested pair":count+" tied pairs · showing "+pairs.length)),
-      pairs.map((pair,i)=>h("div",{key:i,style:{borderLeft:"2px solid var(--teal)",paddingLeft:8,marginBlock:6}},
-        pair.map(s=>h("div",{key:s.role},s.role+" → "+s.name+" · "+s.digest.slice(0,12)+
-          " · "+s.cue+" "+s.rating+"/4 · overall "+s.total+"/100")))))));
+      h("div",null,reason || "Rank "+best.toFixed(2)+" · "+(count===1?"Suggested pair":count+" tied pairs · showing "+pairs.length)),
+      pairs.map((pair,i)=>{
+        const e=evidence[i];
+        return h("div",{key:i,style:{borderLeft:"2px solid var(--teal)",paddingLeft:8,marginBlock:6}},
+          pair.map(s=>h("div",{key:s.role},s.role+" → "+s.name+" · "+s.digest.slice(0,12)+
+            " · "+s.cue+" "+s.rating+"/4 · overall "+s.total+"/100")),
+          h("div",null,"Base "+e.base.toFixed(2)+"/100 · history "+(e.adjustment>0?"+":"")+e.adjustment.toFixed(2)),
+          h("div",null,e.level+(e.n?" · "+e.n+" saved · W/T/L "+e.wins+"/"+e.ties+"/"+e.losses+
+            " · mean change "+e.mean.toFixed(2):"")));
+      }),
+      explore && h("p",null,"Try next · untested · "+explore.map(s=>s.name).join(" → ")+
+        " · base "+((explore[0].fit+explore[1].fit)/2).toFixed(2)+"/100"))));
 }
 
 const rehearsalTasks={
@@ -11778,7 +11811,9 @@ function LocalTournament({url,models,stage}) {
   const [ratings,lock]=React.useState(null);
   const memory=useEnsembleMemory();
   const [sessionReview,showReview]=React.useState(null);
-  const [plans,preview]=React.useState(null);
+  const [snapshot,preview]=React.useState(null);
+  const plans=React.useMemo(()=>snapshot && composeEnsembles(snapshot.entries,snapshot.technical,
+    snapshot.ratings,memory.rows),[snapshot,memory.rows]);
   function clearCreative(){showReview(null);setCards(null);lock(null);preview(null)}
   const [cards,setCards]=React.useState(null);
   const [report,setReport]=React.useState(null);
@@ -11831,10 +11866,12 @@ function LocalTournament({url,models,stage}) {
         if(!ratings || report?.key!==key) throw Error("Repeat both reviews.");
         await fresh();
         const technical=tournamentRanking(entries,roles,report.results,allowed);
-        const current=composeEnsembles(entries,technical,ratings);
+
         if(choice){
           const {profile,pair}=choice;
-          const match=current.find(p=>p.profile===profile)?.pairs.find(p=>JSON.stringify(p)===JSON.stringify(pair));
+          const current=composeEnsembles(entries,technical,ratings,readEnsembleMemory());
+          const plan=current.find(p=>p.profile===profile);
+          const match=plan && rehearsalOptions(plan).find(p=>JSON.stringify(p)===JSON.stringify(pair));
           if(!match) throw Error("Pair changed. Refresh preview.");
           if(!window.confirm(["Start local ensemble rehearsal?",inventory.base,profile,rehearsalTasks[profile],
             "Lead and final revision · "+pair[0].name,"Partner and critique · "+pair[1].name,
@@ -11849,7 +11886,7 @@ function LocalTournament({url,models,stage}) {
           notify("Rehearsal ready. Rate three answers below.");
           return;
         }
-        preview(current);
+        preview({entries,technical,ratings});
         notify("Ensemble preview refreshed. Settings unchanged.");
         return;
       }
@@ -11970,8 +12007,8 @@ function LocalTournament({url,models,stage}) {
       plans && plans.some(p=>p.count) && h("div",{id:"ensemble-rehearsal"},
         h("strong",null,"Ensemble Rehearsal"),
         h("p",null,"Choose a suggested pair for four local calls. Starting another run clears the review."),
-        plans.flatMap(({profile,pairs})=>pairs.map(pair=>h("button",{key:JSON.stringify([profile,pair]),disabled:busy,
-          onClick:()=>run(false,false,true,{profile,pair})},"Rehearse "+profile+" · "+pair.map(s=>s.name).join(" + ")))),
+        plans.flatMap(plan=>rehearsalOptions(plan).map(pair=>h("button",{key:JSON.stringify([plan.profile,pair]),disabled:busy,
+          onClick:()=>run(false,false,true,{profile:plan.profile,pair})},"Rehearse "+plan.profile+" · "+pair.map(s=>s.name).join(" + ")+(pair===plan.explore?" · try next":"")))),
         sessionReview && h(RehearsalReview,{session:sessionReview,memory,clear:()=>{showReview(null);notify("")}}))),
     report && (!cards || ratings) && report.key===key && h("div",null,
       h("p",null,"Recommendations require both passes, explicit pool membership and Chamber Fitness eligibility. Mean latency is informational. Missing results are unranked."),

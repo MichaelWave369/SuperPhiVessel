@@ -193,6 +193,7 @@ with sync_playwright() as pw:
         assert tour.locator("#ensemble-preview article").count()==4
         if mode=="creative":
             assert "translator → coder:7b" in music.inner_text(),music.inner_text()
+            assert "Untested" in music.inner_text()
             assert "synthesis → general:8b" in music.inner_text()
             rehearse=tour.get_by_text("Rehearse Music",exact=False)
             review=tour.locator("#rehearsal-review")
@@ -226,6 +227,8 @@ with sync_playwright() as pw:
             assert page.evaluate("readEnsembleMemory().length")==0
             review.get_by_text("Remember result").click(timeout=3000)
             assert review.get_by_text("Remembered",exact=True).is_disabled()
+            assert "Early · 1 saved · W/T/L 1/0/0" in music.inner_text()
+            assert "history 0.00" in music.inner_text()
             history=tour.locator("#ensemble-memory")
             history.locator(":scope > summary").click()
             with page.expect_download(timeout=3000) as archive:
