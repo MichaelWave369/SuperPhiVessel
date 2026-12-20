@@ -2,3 +2,5 @@
 # Never convert LF to CRLF or re-normalize retained source receipts.
 ledger/phiserve-acceptance/evidence/** -text
 ledger/phiserve-acceptance/entries/** -text
+# Match the byte-exact runtime manifest on Windows.
+runtime/*.html -text

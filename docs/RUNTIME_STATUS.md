@@ -2,11 +2,11 @@
 
 Canonical runtime: **v2.0-alpha.11.0.54.12 — BudgetGenius Canonical Outcome Handoff**
 
-The [manifest](../runtime/MANIFEST.json) identifies the repository release. [Offline build and tests](../tools/classic/README.md) preserve its bytes.
+The [manifest](../runtime/MANIFEST.json) identifies the repository release. [Standalone verification and tests](../tools/classic/README.md) preserve its bytes.
 
 - Path: `runtime/Super_PhiVessel_v2.0-alpha.11.0.54.12_BudgetGenius_Outcome_Handoff.html`
-- Size: 13,345,436 bytes
-- SHA-256: `a9e67b12d1c3622315b6937f1c2405acbd5b2a6bc6d32cf578c67d5178fa7212`
+- Size: 13,553,121 bytes
+- SHA-256: `71334a52534a4243f6c6ac83bb800ebc27aceb3314ebcb8a254aae844288161d`
 
 ## Historical production baseline · .54.10 Service Models Handler Restoration
 
