@@ -14779,6 +14779,100 @@ function familyTree(panel, recall, audition) {
   return {rebuild,choose};
 }
 
+// Every candidate is a reproducible v1 Wyld operation. No state or randomness.
+function gardenIdeas(nodes, parent, goal="balanced") {
+  if(!nodes[parent]) return [];
+  const path=nodes[parent].path, original=grow(path);
+  const known=new Set(nodes.map(n=>n.path));
+  const recipes=new Map();
+  function add(next,op,parents) {
+    if(!known.has(next) && !recipes.has(next))
+      recipes.set(next,{path:next,op,parents});
+  }
+  add(mutatePath(path),"mutate",[parent]);
+  if(path.length<12) for(const digit of "123") add(path+digit,"branch",[parent]);
+  nodes.forEach((n,i)=>{
+    if(path===n.path) return;
+    let child;
+    try {child=crossPath(path,n.path)} catch {return}
+    add(child,"cross",[parent,i]);
+  });
+  const weights={balanced:[.4,.3,.3],familiar:[.8,.1,.1],explore:[.1,.35,.55]}[goal];
+  const source=original.voices.map(notes=>new Set(notes.map(n=>n%12)));
+  const results=[];
+  for(const recipe of recipes.values()) {
+    const seed=grow(recipe.path);
+    let common=0, changed=0, distance=1;
+    for(let i=0;i<4;i++) {
+      for(const pitch of seed.voices[i]) if(source[i].has(pitch%12)) common++;
+      if(PhiChord.label(seed.project.chords[i])!==PhiChord.label(original.project.chords[i])) changed++;
+    }
+    for(const other of known) {
+      const length=Math.max(other.length,recipe.path.length);
+      let different=0;
+      for(let i=0;i<length;i++) if(other[i]!==recipe.path[i]) different++;
+      distance=Math.min(distance,different/length);
+    }
+    const score=weights[0]*common/16+weights[1]*changed/4+weights[2]*distance;
+    results.push({recipe,seed,common,changed,distance,score});
+  }
+  return results.sort((a,b)=>b.score-a.score || a.recipe.path.localeCompare(b.recipe.path));
+}
+
+function evolutionPanel(el, audition, commit) {
+  el.innerHTML=`
+    <summary>Garden Evolution</summary>
+    <small>Choose a saved seed above. Explore up to three new paths without changing the field.</small>
+    <label>Preference<select>
+      <option value="balanced">Balanced</option>
+      <option value="familiar">Keep shared tones</option>
+      <option value="explore">Explore distant paths</option>
+    </select></label>
+    <p class="basis"></p><div class="ideas"></div><p role="status"></p>`;
+  const goal=el.querySelector("select"), status=el.querySelector('[role="status"]');
+  const cards=el.querySelector(".ideas");
+  let nodes=[], parent=-1;
+  function render() {
+    cards.replaceChildren();
+    status.textContent="";
+    const basis=el.querySelector(".basis");
+    if(!nodes[parent]) {basis.textContent="Save a checkpoint to begin.";return}
+    if(!el.open) return;
+    const ideas=gardenIdeas(nodes,parent,goal.value);
+    basis.textContent="From #"+(parent+1)+" · "+nodes[parent].path+" · "+ideas.length+" new paths";
+    if(!ideas.length) status.textContent="No new paths here. Try a different checkpoint.";
+    for(const {recipe,seed,common,changed,distance,score} of ideas.slice(0,3)) {
+      const card=document.createElement("section");
+      const title=document.createElement("b"), stats=document.createElement("p");
+      title.textContent=recipe.path+" · "+recipe.op+" "+recipe.parents.map(i=>"#"+(i+1)).join(" × ");
+      stats.textContent="Preference "+Math.round(score*100)+"/100 · "+common+"/16 shared tones · "+
+        changed+"/4 chords changed · "+Math.round(distance*100)+"% nearest path difference";
+      const strip=document.createElement("div");
+      strip.className="swatches";
+      for(const color of tripColors(seed.style,seed.project.key/12)) {
+        const swatch=document.createElement("span");
+        swatch.style.backgroundColor=color;
+        strip.append(swatch);
+      }
+      const hear=document.createElement("button"), save=document.createElement("button");
+      hear.textContent="Listen";
+      hear.onclick=()=>audition(seed.voices,"idea "+recipe.path,status);
+      save.textContent="Save & recall "+recipe.path;
+      save.disabled=nodes.length>=WYLD_LIMIT;
+      save.onclick=()=>{
+        if(!card.isConnected) return;
+        try {commit(recipe)} catch(e) {status.textContent="Save failed. "+e.message}
+      };
+      card.append(title,strip,seed.project.chords.map(PhiChord.label).join(" · "),stats,hear," ",save);
+      cards.append(card);
+    }
+    if(nodes.length>=WYLD_LIMIT) status.textContent="Garden full. Back up before clearing.";
+  }
+  goal.onchange=render;
+  el.ontoggle=render;
+  return (records,id)=>{nodes=records;parent=id;render()};
+}
+
 // Append-only until explicit clear. Array positions are stable parent IDs.
 const WYLD_KEY="phi369.wyld.v1";
 const WYLD_LIMIT=256;
@@ -14834,6 +14928,7 @@ function wyldStation(container, current, restore, audition) {
     <label>Saved seeds<select id="seeds"></select></label>
     <button id="recall">Recall</button> <button id="cross">Cross with selected &amp; save</button>
     <p id="ancestry"></p><p id="wyldStatus" role="status"></p>
+    <details id="evolution"></details>
     <details id="family"></details>
     <button id="backup">Backup JSON</button> <button id="clearSeeds">Clear local garden</button>
     <label>Restore into an empty garden<input id="restoreSeeds" type="file" accept=".json"></label>`;
@@ -14848,6 +14943,14 @@ function wyldStation(container, current, restore, audition) {
     blocked=true;
     status.textContent="Local storage unavailable or invalid. Existing data left untouched.";
   }
+  const suggest=evolutionPanel(find("evolution"),audition,recipe=>{
+    const source=nodes[recipe.parents[0]];
+    write([...nodes,{...source,...recipe}]);
+    refresh();
+    recall(nodes.length-1);
+    status.textContent="Saved suggestion #"+nodes.length+" · "+recipe.path;
+  });
+  list.onchange=()=>suggest(nodes,list.selectedIndex);
   function write(next) {
     if(next.length>WYLD_LIMIT) throw Error("Garden full. Back up before clearing.");
     const value=JSON.stringify({version:1,nodes:next});
@@ -14880,12 +14983,14 @@ function wyldStation(container, current, restore, audition) {
     tree.rebuild(nodes);
     list.replaceChildren();
     nodes.forEach((n,i)=>list.add(new Option("#"+(i+1)+" · "+n.path+" · "+n.op+" · "+n.mode,i)));
+    suggest(nodes,list.selectedIndex);
     update();
   }
   function recall(id) {
     tree.choose(id,true);
     anchor=id;
     list.value=String(id);
+    suggest(nodes,id);
     restore(nodes[id]);
     status.textContent="Recalled #"+(id+1)+" · music off";
   }
@@ -15344,7 +15449,7 @@ function mountField(historical) {
       .wide{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:8px}
       .wide header,.wide nav,.wide article,.wide #legend,.wide #events{display:none}
       .wide main{display:block}.wide canvas{width:min(94vw,calc(100dvh - 146px))}
-      #family{padding:12px 0;border-block:1px solid #345261;margin:10px 0}
+      #family,#evolution{padding:12px 0;border-block:1px solid #345261;margin:10px 0}
       summary{cursor:pointer;color:#f9e3b0}
       #pedigree{overflow-x:auto;background:#06131c;border-radius:10px}
       #pedigree>div{position:relative;height:156px;margin:auto}
@@ -15355,7 +15460,7 @@ function mountField(historical) {
       #grove button,#relatives button,#scores button{padding:5px 8px;margin:2px}
       #grove .pinned{border-color:#ffc778;box-shadow:inset 0 -2px #ffc778}
       #scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(162px,100%),1fr));gap:8px;margin:10px 0}
-      #scores section{padding:9px;background:#102632;border-radius:8px;overflow-wrap:anywhere}
+      #scores section,.ideas section{margin:6px 0;padding:9px;background:#102632;border-radius:8px;overflow-wrap:anywhere}
       .swatches{display:flex;height:9px;margin:9px 0;border-radius:4px;overflow:hidden}
       .swatches span{flex:1}
     </style>
