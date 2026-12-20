@@ -48,3 +48,15 @@ The demo advances the four example signals on quarter notes at 120 BPM. A 72-six
 Observed mode waits for new local events. Each 125 ms slot uses the latest pending signal, with a rest taking precedence for warnings. Visual feedback remains immediate. Review and historical modes play the selected signal once on activation and respond to Next signal. Playback uses the browser audio clock and animation frames. Busy frames can skip beats. It is not a sample-accurate transport.
 
 Pause, changing sources, leaving the field, background observation, hiding the document or muting Classic releases the audio context. Critical alerts remain under Classic's own audio policy. The field sends no events back and saves no audio or preferences.
+
+## Phase 2D · Seed garden
+
+In CFD Field choose Simulated for continuous playback. Open **Seed garden**, select +1, +2 or +3 and press **Music on** with Classic SFX enabled. Each child changes the field seed, harmonic key, progression and palette. Parent retraces one step and Root restores the original pentatonic instrument. Navigation stops audio. The current path lasts for this field visit, up to 12 levels. Only the current branch is computed. The root is 369 and each child appends a ternary digit (button number minus one).
+
+A 72-step cycle carries four seventh chords lasting 4, 4, 4 and 6 beats. The demo pulses each chord on quarter notes. Live mode plays only on eligible signals. The chord root shifts the six-color palette. This is a Canvas adaptation of PhiTrip palette math, independent of its native Vulkan renderer.
+
+**Save PhiChord JSON** downloads a validated version 1 composition for import into PhiChord. The score contains the path in its title and the harmonic progression at 120 BPM. It omits event data, hardware readings, field geometry and audio. PhiChord supplies its own arrangement and instrument sounds.
+
+- PhiChord project and voicing source [music.js](https://github.com/MichaelWave369/PhiChord/blob/cfc658fcb76797893e5284fd361a2fd70f387d14/src/music.js) is bundled under vendor/phichord.
+- PhiTrip [palette function](https://github.com/MichaelWave369/PhiTrip/blob/2ae1d67b3fdfae4b877e3242f82aebc87f9d04f5/shaders/trip.frag.hlsl) is translated in garden.js. Both MIT licenses are included in the build.
+- Run `node tools/classic/garden.test.mjs` for score round trips and seed checks. The Playwright check also exercises navigation, export and Web Audio chord synthesis.

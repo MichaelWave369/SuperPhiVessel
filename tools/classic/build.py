@@ -43,6 +43,13 @@ def build():
     for module in ("signals.mjs", "field.mjs"):
         source = (cfd / module).read_text(encoding="utf-8")
         sources.append(re.sub(r"^export ", "", source, flags=re.MULTILINE))
+    for name in ("phichord", "phitrip"):
+        license_text = (HERE / "vendor" / name / "LICENSE").read_text(encoding="utf-8")
+        sources.append("/*" + license_text + "*/")
+    chord = (HERE / "vendor/phichord/music.mjs").read_text(encoding="utf-8")
+    sources.extend(["const PhiChord = (()=>{", re.sub(r"^export ", "", chord, flags=re.MULTILINE),
+                    "return {chord, diatonic, fresh, validate, label, voicing};})();"])
+    sources.append((HERE / "garden.js").read_text(encoding="utf-8"))
     sources.append((HERE / "music.js").read_text(encoding="utf-8"))
     sources.append((HERE / "field.js").read_text(encoding="utf-8"))
     if panel.count("/* CFD */") != 1:

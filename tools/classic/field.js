@@ -37,6 +37,14 @@ function mountField(historical) {
       <option value="demo">Simulated · CFD demo</option>
       <option value="review">Review · saved session events</option>
     </select></label>
+    <details id="garden"><summary>Seed garden · PhiChord × PhiTrip</summary>
+      <p id="lineage"></p>
+      <button id="parent">Parent</button>
+      <button data-child="1">+1</button> <button data-child="2">+2</button> <button data-child="3">+3</button>
+      <button id="root">Root</button>
+      <p id="harmony"></p><button id="export">Save PhiChord JSON</button>
+      <p><small>Choose a child, then Music on. Returning to the same path recreates its score and colors. Export saves chords only.</small></p>
+    </details>
     <label>Geometry<select id="geometry"></select></label>
     <label>Zoom<input id="zoom" type="range" min="0.5" max="3" value="1" step=".05"></label>
     <button id="rings" aria-pressed="false">79 systems</button>
@@ -52,7 +60,31 @@ function mountField(historical) {
   stage.hidden = false;
   $("svg").style.display = "none";
   $("#legend").textContent = "CFD · Fuzzy Dots / Canvas 2D";
-  const palette = ["#78ebdc","#90c7ff","#d4a7ff","#ffc5a0","#f4e896","#aff3ab"];
+  const original = ["#78ebdc","#90c7ff","#d4a7ff","#ffc5a0","#f4e896","#aff3ab"];
+  let palette=original, path="", branch=null;
+  function visit(next) {
+    voice.silence();
+    path=next;
+    branch=path ? grow(path) : null;
+    $("#lineage").textContent="369"+[...path].map(n=>" › "+n).join("");
+    $("#harmony").textContent=branch ? branch.project.chords.map(PhiChord.label).join(" · ") : "Original D minor pentatonic";
+    $("#export").disabled=$("#parent").disabled=$("#root").disabled=!branch;
+    root.querySelectorAll("[data-child]").forEach(b=>b.disabled=path.length>=12);
+    palette=branch ? tripColors(branch.style,branch.project.key/12) : original;
+    time=0;
+    age=2;
+    geometry.onchange();
+  }
+  root.querySelectorAll("[data-child]").forEach(b=>b.onclick=()=>visit(path+b.dataset.child));
+  $("#parent").onclick=()=>visit(path.slice(0,-1));
+  $("#root").onclick=()=>visit("");
+  $("#export").onclick=()=>{
+    const link=document.createElement("a");
+    link.download="Garden-"+path+".json";
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(branch.project,null,2)],{type:"application/json"}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
   function paint() {
     const gain = (active?.intensity || 0) * Math.max(0,1-age/2);
     const scale = 300 * Number($("#zoom").value);
@@ -128,6 +160,12 @@ function mountField(historical) {
       return active;
     }
     if(beat===0 && source.value!=="live") return active;
+  }, beat=>{
+    if(!branch) return null;
+    const i=Math.min(3,Math.floor(beat/16));
+    const chord=branch.project.chords[i];
+    palette=tripColors(branch.style,chord.root/12);
+    return {label:PhiChord.label(chord),notes:branch.voices[i]};
   });
   source.onchange=()=>{
     voice.silence();
@@ -136,7 +174,7 @@ function mountField(historical) {
   };
   geometry.onchange=()=>{
     mode=geometry.value;
-    points=makeField(1800,369,mode);
+    points=makeField(1800,branch?.seed ?? 369,mode);
     paint();
   };
   $("#zoom").oninput=paint;
@@ -155,7 +193,7 @@ function mountField(historical) {
     $("#expand").textContent=dialog.classList.toggle("wide")?"Exit field":"Expand";
   };
   $("#minimize").onclick=()=>{background=true;dialog.close()};
-  geometry.onchange();
+  visit("");
   step(true);
   motion();
   return {
