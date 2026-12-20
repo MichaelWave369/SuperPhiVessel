@@ -13,7 +13,10 @@ function musicalVoice(onBeat, harmony) {
   const orbit = [0,1];
   while (orbit.length<24) orbit.push((orbit.at(-1)+orbit.at(-2))%9);
   let context, start, lastBeat, pending;
+  let previewStatus;
   function silence(message="Music off") {
+    if(previewStatus) previewStatus.textContent="";
+    previewStatus=null;
     const old = context;
     context = pending = null;
     if (old && old.state!=="closed") old.close().catch(()=>{});
@@ -23,6 +26,54 @@ function musicalVoice(onBeat, harmony) {
   }
   function policy() {
     if (document.hidden || !fieldVolume()) silence();
+  }
+  function play(tones,now,level,duration=.22) {
+    let osc;
+    for(const frequency of tones) {
+      osc=context.createOscillator();
+      const gain=context.createGain(), node=osc;
+      osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(level/tones.length,now+.009);
+      gain.gain.exponentialRampToValueAtTime(.00001,now+duration-.01);
+      osc.connect(gain).connect(context.destination);
+      osc.onended=()=>{node.disconnect();gain.disconnect()};
+      osc.start(now);
+      osc.stop(now+duration);
+    }
+    return osc;
+  }
+  async function preview(voices,id,feedback) {
+    silence();
+    const volume=fieldVolume();
+    if(!volume) {
+      feedback.textContent="Enable Classic SFX in normal mode with ambient volume above zero.";
+      return;
+    }
+    let audio;
+    try {
+      audio=new AudioContext();
+      context=audio;
+      start=NaN;
+      previewStatus=feedback;
+      feedback.textContent=status.textContent="Listening to #"+id;
+      button.textContent="Stop preview";
+      button.setAttribute("aria-pressed","true");
+      await audio.resume();
+      if(context!==audio) return;
+      if(document.hidden || audio.state!=="running") return silence("Preview unavailable");
+      const at=audio.currentTime+.02;
+      let end;
+      voices.forEach((notes,i)=>{
+        end=play(notes.map(n=>440*2**((n-69)/12)),at+i*.5,volume*.13,.48);
+      });
+      end.addEventListener("ended",()=>{if(context===audio) silence()});
+    } catch {
+      if(context===audio || !audio) {
+        silence();
+        feedback.textContent="Preview unavailable";
+      }
+    }
   }
   function advance() {
     if (context?.state!=="running") return;
@@ -45,17 +96,7 @@ function musicalVoice(onBeat, harmony) {
       const now=context.currentTime;
       const chord=harmony(step);
       const tones=chord ? chord.notes.map(n=>440*2**((n-69)/12)) : [293.6648*2**(pitches[index]/12)];
-      for(const frequency of tones) {
-        const osc=context.createOscillator(), gain=context.createGain();
-        osc.frequency.value=frequency;
-        gain.gain.setValueAtTime(0,now);
-        gain.gain.linearRampToValueAtTime(volume*(.08+.08*signal.intensity)/tones.length,now+.009);
-        gain.gain.exponentialRampToValueAtTime(.00001,now+.21);
-        osc.connect(gain).connect(context.destination);
-        osc.onended=()=>{osc.disconnect();gain.disconnect()};
-        osc.start(now);
-        osc.stop(now+.22);
-      }
+      play(tones,now,volume*(.08+.08*signal.intensity));
       status.textContent=prefix+(chord?.label ?? names[index]);
     } catch { silence("Audio unavailable"); }
   }
@@ -83,7 +124,7 @@ function musicalVoice(onBeat, harmony) {
   document.addEventListener("visibilitychange",policy);
   silence();
   return {
-    advance, silence,
+    advance, silence, preview,
     queue(signal) {
       if(context && pending?.kind!=="warning") pending=signal;
     },

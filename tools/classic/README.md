@@ -79,3 +79,13 @@ The current visit starts at the root. The browser stores explicit saves under `p
 **Clear local garden** requires confirmation and removes every local checkpoint. It leaves the current visual path open. **Save PhiChord JSON** remains a separate single-score export.
 
 Run `node tools/classic/wyld.test.mjs` and `node tools/classic/garden.test.mjs` for recipe checks. The offline browser regression covers a reload, both parents, backup, clear, invalid ancestry rejection and restore.
+
+## Phase 2F · Garden family tree
+
+With at least one checkpoint saved, open **Φ Aura → CFD Field → Seed garden → Wyld Station → Garden family tree**. Each numbered button identifies one saved record. G0 contains records without saved parents. Every other generation is one level past the deepest saved parent, independent of path length. The focused diagram shows parents above and children below. Scroll horizontally for a wide family. Siblings share at least one recorded parent and appear once.
+
+Choose a seed, select **Pin for comparison**, then browse another seed. Cards show path, operation, geometry, zoom, initial palette and four chords. The comparison lists shared direct parents and changed chord labels by position. **Recall** loads a record into the field. Browsing and pinning leave the active seed and stored archive alone.
+
+**Listen** replaces field music with a two-second preview of four equally spaced chords. Enable Classic SFX in normal mode with nonzero master and ambient volume, and resume the field first. Selecting another Listen button replaces the preview. Stop preview, Pause, mute or leave the field to stop it. Playback stays off afterwards. The preview compresses the progression for comparison. Exported chord durations remain unchanged.
+
+Run the Phase 2E checks for generation and family links, mobile layout, preview switching and cleanup. No archive migration is required.

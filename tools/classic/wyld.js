@@ -45,7 +45,7 @@ function readGarden(raw) {
   return nodes;
 }
 
-function wyldStation(container, current, restore) {
+function wyldStation(container, current, restore, audition) {
   container.innerHTML=`
     <h4>Wyld Station</h4>
     <small>Save locally. Mutation and crossing save both the current view and the result.</small>
@@ -53,10 +53,12 @@ function wyldStation(container, current, restore) {
     <label>Saved seeds<select id="seeds"></select></label>
     <button id="recall">Recall</button> <button id="cross">Cross with selected &amp; save</button>
     <p id="ancestry"></p><p id="wyldStatus" role="status"></p>
+    <details id="family"></details>
     <button id="backup">Backup JSON</button> <button id="clearSeeds">Clear local garden</button>
     <label>Restore into an empty garden<input id="restoreSeeds" type="file" accept=".json"></label>`;
   const find=id=>container.querySelector("#"+id);
   const list=find("seeds"), status=find("wyldStatus");
+  const tree=familyTree(find("family"),recall,audition);
   let nodes=[], raw, anchor=null, blocked=false;
   try {
     raw=localStorage.getItem(WYLD_KEY);
@@ -94,11 +96,13 @@ function wyldStation(container, current, restore) {
     });
   }
   function refresh() {
+    tree.rebuild(nodes);
     list.replaceChildren();
     nodes.forEach((n,i)=>list.add(new Option("#"+(i+1)+" · "+n.path+" · "+n.op+" · "+n.mode,i)));
     update();
   }
   function recall(id) {
+    tree.choose(id,true);
     anchor=id;
     list.value=String(id);
     restore(nodes[id]);

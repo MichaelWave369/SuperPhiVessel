@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     music.click()
     panel.locator("#source").select_option("demo")
     assert music.get_attribute("aria-pressed") == "false"
-    panel.locator("#garden summary").click()
+    panel.locator("#garden > summary").click()
     panel.locator("#pause").click()
     panel.locator('[data-child="1"]').click()
     first = pixels()
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     assert score_text.split(" · ")[0] in score.inner_text()
     panel.locator("#root").click()
     assert music.get_attribute("aria-pressed") == "false"
-    panel.locator("#garden summary").click()
+    panel.locator("#garden > summary").click()
     page.evaluate("PhiAEL.saveSettings(originalAEL)")
     panel.locator("#source").select_option("demo")
     emit()
@@ -190,7 +190,7 @@ with sync_playwright() as pw:
     def station():
         page.locator("#open").click()
         open_field()
-        panel.locator("#garden summary").click()
+        panel.locator("#garden > summary").click()
 
     station()
     panel.locator('[data-child="1"]').click()
@@ -200,6 +200,29 @@ with sync_playwright() as pw:
     panel.locator("#seeds").select_option("0")
     panel.locator("#cross").click()
     assert panel.locator("#lineage").inner_text() == "369 › 2 › 1"
+    tree = panel.locator("#family")
+    tree.locator("summary").click()
+    assert tree.locator("#grove > div").count() == 3
+    assert tree.locator("#relatives > div").first.locator("button").count() == 2
+    assert tree.locator("#pedigree path").count() == 2
+    tree.locator("#pinSeed").click()
+    tree.get_by_role("button", name="Parent #2", exact=True).click()
+    assert tree.locator('[data-seed="1"]').get_attribute("aria-pressed") == "true"
+    assert tree.locator("#scores section").count() == 2
+    assert "Shared parents #1" in tree.locator("#difference").inner_text()
+    assert "Changed chord positions" in tree.locator("#difference").inner_text()
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.evaluate("PhiAEL.saveSettings({enabled:true,muted:false,mode:'normal'})")
+    page.evaluate("notes.length=0")
+    tree.get_by_text("Listen #2", exact=True).click()
+    page.wait_for_function("notes.length===16",timeout=3000)
+    tree.get_by_text("Listen #3", exact=True).click()
+    page.wait_for_function("notes.length===32 && notes[0].context.state==='closed'",timeout=3000)
+    page.wait_for_function("notes.at(-1).context.state==='closed'",timeout=4000)
+    page.evaluate("PhiAEL.saveSettings(originalAEL)")
+    assert panel.locator("#lineage").inner_text() == "369 › 2 › 1"
+    tree.locator("#pinSeed").click()
+    tree.locator("summary").click()
     with page.expect_download(timeout=3000) as saved:
         panel.locator("#backup").click()
     archive = saved.value.path().read_bytes()

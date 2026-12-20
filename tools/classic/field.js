@@ -69,6 +69,9 @@ function mountField(historical) {
       geometry.value=saved.mode;
       $("#zoom").value=saved.zoom;
       visit(saved.path);
+    },(voices,id,status)=>{
+      if(paused) {status.textContent="Resume the field to listen.";return}
+      voice.preview(voices,id,status);
     });
   function visit(next) {
     voice.silence();
